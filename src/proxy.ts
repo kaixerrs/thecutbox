@@ -21,7 +21,7 @@ export async function proxy(request: NextRequest) {
   const hostHeader = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
   const hostRole = resolveHostRole(hostHeader);
 
-  // Portal Cabang (kiosk.* / cabang.*): isolasi total hanya untuk Kiosk dan Mode Kapster.
+  // Portal Cabang: isolasi penuh hanya untuk Kiosk dan Mode Kapster.
   if (hostRole === 'branch') {
     if (pathname === '/') {
       return NextResponse.rewrite(new URL(`/kiosk${search}`, request.url));
@@ -32,11 +32,13 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const isOwnerProtected =
-    (pathname.startsWith('/owner') && pathname !== '/owner/login') ||
-    pathname.startsWith('/setup');
+  if (pathname.startsWith('/setup')) {
+    return NextResponse.redirect(new URL('/owner/settings', request.url));
+  }
 
-  // Portal Owner (owner.*): blokir halaman cabang, wajib sesi Owner.
+  const isOwnerProtected = pathname.startsWith('/owner') && pathname !== '/owner/login';
+
+  // Portal Owner: blokir halaman cabang, wajib sesi Owner.
   if (hostRole === 'owner') {
     if (pathname.startsWith('/kiosk') || pathname.startsWith('/barber')) {
       return NextResponse.redirect(new URL('/owner', request.url));
@@ -63,7 +65,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Root / apex host: tetap lindungi /owner dan /setup dengan sesi Owner.
+  // Root host: lindungi /owner dengan sesi Owner.
   const token = request.cookies.get(OWNER_COOKIE_NAME)?.value;
   const isAuthenticated = await verifyOwnerSessionToken(token);
 

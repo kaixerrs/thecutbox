@@ -1,28 +1,19 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { LockIcon } from '@/components/ui/Icons';
 
 export function OwnerLoginForm() {
   const router = useRouter();
-  const [pin, setPin] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [usingDefaultPin, setUsingDefaultPin] = useState(false);
 
-  useEffect(() => {
-    fetch('/api/owner-auth')
-      .then((res) => res.json())
-      .then((data: { usingDefaultPin?: boolean }) => {
-        if (data.usingDefaultPin) setUsingDefaultPin(true);
-      })
-      .catch(() => {});
-  }, []);
-
-  const submitPin = async (candidatePin: string) => {
-    if (!candidatePin.trim()) {
-      setError('Masukkan PIN Owner.');
+  const submitLogin = async (candidate: string) => {
+    if (!candidate.trim()) {
+      setError('Masukkan password atau PIN Owner.');
       return;
     }
     setSubmitting(true);
@@ -31,30 +22,20 @@ export function OwnerLoginForm() {
       const res = await fetch('/api/owner-auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin: candidatePin }),
+        body: JSON.stringify({ password: candidate }),
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
-        setError(data.error ?? 'PIN Owner salah.');
-        setPin('');
+        setError(data.error ?? 'Password atau PIN Owner salah.');
+        setPassword('');
         return;
       }
       router.push('/owner');
       router.refresh();
     } catch {
-      setError('Gagal menghubungi server autentikasi.');
+      setError('Gagal menghubungi server. Silakan coba lagi.');
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handleDigit = (digit: string) => {
-    if (submitting || pin.length >= 6) return;
-    const next = `${pin}${digit}`;
-    setPin(next);
-    setError('');
-    if (next.length === 6) {
-      void submitPin(next);
     }
   };
 
@@ -68,36 +49,44 @@ export function OwnerLoginForm() {
           </h1>
         </div>
         <p className="mt-2 text-[0.9375rem] text-[var(--text-muted)]">
-          Masukkan PIN Owner untuk memantau omzet, antrian 3 cabang, dan laporan tutup shift.
+          Masukkan password atau PIN Owner untuk memantau omzet, antrian 3 cabang, dan laporan tutup shift.
         </p>
 
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            void submitPin(pin);
+            void submitLogin(password);
           }}
           className="mt-5 space-y-4"
         >
           <div>
-            <label
-              htmlFor="owner-pin-input"
-              className="block text-[0.8125rem] font-semibold text-[var(--text-muted)]"
-            >
-              PIN Owner
-            </label>
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor="owner-password-input"
+                className="block text-[0.8125rem] font-semibold text-[var(--text-muted)]"
+              >
+                Password / PIN Owner
+              </label>
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="text-[0.8125rem] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              >
+                {showPassword ? 'Sembunyikan' : 'Tampilkan'}
+              </button>
+            </div>
             <input
-              id="owner-pin-input"
-              type="password"
-              inputMode="numeric"
+              id="owner-password-input"
+              type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
-              maxLength={24}
-              value={pin}
+              maxLength={64}
+              value={password}
               onChange={(e) => {
-                setPin(e.target.value);
+                setPassword(e.target.value);
                 setError('');
               }}
-              placeholder="••••••"
-              className="mt-1.5 h-12 w-full rounded border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 text-center text-[1.5rem] font-bold tracking-[0.4em] text-[var(--text-primary)] tabular-nums"
+              placeholder="Masukkan password atau PIN"
+              className="mt-1.5 h-12 w-full rounded border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 text-[0.9375rem] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
             />
           </div>
 
@@ -107,53 +96,14 @@ export function OwnerLoginForm() {
             </p>
           ) : null}
 
-          <div className="grid grid-cols-3 gap-2.5">
-            {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
-              <button
-                key={digit}
-                type="button"
-                disabled={submitting}
-                onClick={() => handleDigit(digit)}
-                className="h-14 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[1.125rem] font-bold text-[var(--text-primary)] tabular-nums hover:border-[var(--border-strong)] transition-colors"
-              >
-                {digit}
-              </button>
-            ))}
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={() => {
-                setPin('');
-                setError('');
-              }}
-              className="h-14 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[0.8125rem] font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
-            >
-              Hapus
-            </button>
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={() => handleDigit('0')}
-              className="h-14 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[1.125rem] font-bold text-[var(--text-primary)] tabular-nums hover:border-[var(--border-strong)] transition-colors"
-            >
-              0
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="h-14 rounded bg-[var(--accent-crimson)] text-[0.9375rem] font-semibold text-white hover:bg-[var(--accent-crimson-hover)] disabled:opacity-60 transition-colors"
-            >
-              {submitting ? '...' : 'Masuk'}
-            </button>
-          </div>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="h-12 w-full rounded bg-[var(--accent-crimson)] px-4 text-[0.9375rem] font-semibold text-white hover:bg-[var(--accent-crimson-hover)] disabled:opacity-60 transition-colors"
+          >
+            {submitting ? 'Memeriksa...' : 'Masuk Monitor Owner'}
+          </button>
         </form>
-
-        {usingDefaultPin ? (
-          <p className="mt-5 border-t border-[var(--border-subtle)] pt-3 text-[0.8125rem] text-[var(--text-muted)] tabular-nums">
-            PIN default lokal: <strong className="text-[var(--text-primary)]">000000</strong>. Ganti lewat{' '}
-            <code>OWNER_PIN</code> di <code>.env.local</code> sebelum live.
-          </p>
-        ) : null}
       </div>
     </div>
   );

@@ -27,14 +27,14 @@ const RANGE_OPTIONS: { key: DateRangeKey; label: string }[] = [
 ];
 
 export function OwnerWorkspace() {
-  const { snapshot, loading, error, mode, refresh, repo } = useCutboxStore();
+  const { snapshot, loading, error, refresh, repo } = useCutboxStore();
   const [range, setRange] = useState<DateRangeKey>('today');
   const [branchFilterId, setBranchFilterId] = useState<string>('all');
   const [activeTab, setActiveTab] = useState<OwnerTab>('overview');
 
   return (
     <div className="min-h-dvh flex flex-col bg-[var(--bg-canvas)]">
-      <OwnerHeader mode={mode} />
+      <OwnerHeader />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 pb-20 sm:px-6 md:py-6 md:pb-8">
         <div className="flex flex-col gap-4 pb-5 lg:flex-row lg:items-end lg:justify-between">

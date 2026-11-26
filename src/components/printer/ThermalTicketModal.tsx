@@ -59,11 +59,11 @@ export function ThermalTicketModal({
         : dispatchReceiptPrint(job, mode);
 
     if (res.status === 'sent_rawbt') {
-      setFeedback('Perintah cetak ESC/POS dikirim ke aplikasi RawBT.');
+      setFeedback('Perintah cetak dikirim ke printer thermal.');
     } else if (res.status === 'sent_browser') {
       setFeedback('Dialog cetak browser dibuka untuk kertas thermal.');
     } else {
-      setFeedback('Cabang sedang dalam mode Preview. Klik Cetak Browser untuk mencoba print.');
+      setFeedback('Mode layar aktif. Klik Cetak Browser untuk mencetak langsung.');
     }
   };
 
@@ -214,7 +214,7 @@ export function ThermalTicketModal({
               className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded bg-[var(--accent-crimson)] px-4 py-2.5 text-[0.9375rem] font-semibold text-white hover:bg-[var(--accent-crimson-hover)] transition-colors"
             >
               <PrinterIcon className="h-4 w-4" />
-              Cetak RawBT ({job.branch.printerWidth})
+              Cetak Thermal ({job.branch.printerWidth})
             </button>
           ) : null}
           <button

@@ -165,7 +165,7 @@ export class SupabaseCutboxRepository implements CutboxRepository {
         firstError.message.includes('schema cache')
       ) {
         throw new Error(
-          'Tabel database Supabase belum dibuat. Buka Supabase SQL Editor lalu jalankan supabase/schema.sql dan supabase/seed.sql.',
+          'Data cabang belum siap dimuat. Silakan muat ulang beberapa saat lagi.',
         );
       }
       throw new Error(firstError.message);

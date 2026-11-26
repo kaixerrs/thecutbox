@@ -1,13 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import type { Barber, Branch, DataMode } from '@/types/cutbox';
+import type { Barber, Branch } from '@/types/cutbox';
 import { LockIcon } from '@/components/ui/Icons';
 
 interface PinGateProps {
   branches: Branch[];
   barbers: Barber[];
-  mode: DataMode;
   selectedBranchId: string;
   onSelectBranch: (branchId: string) => void;
   onUnlock: (barber: Barber) => void;
@@ -16,14 +15,12 @@ interface PinGateProps {
 export function PinGate({
   branches,
   barbers,
-  mode,
   selectedBranchId,
   onSelectBranch,
   onUnlock,
 }: PinGateProps) {
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
-  const [showDemoPins, setShowDemoPins] = useState(false);
 
   const activeBarbers = barbers.filter(
     (b) => b.branchId === selectedBranchId && b.isActive,
@@ -154,27 +151,6 @@ export function PinGate({
           Masuk
         </button>
       </div>
-
-      {mode === 'preview' ? (
-        <div className="mt-5 border-t border-[var(--border-subtle)] pt-3">
-          <button
-            type="button"
-            onClick={() => setShowDemoPins((prev) => !prev)}
-            className="min-h-11 text-[0.8125rem] font-medium text-[var(--text-muted)] underline underline-offset-4 hover:text-[var(--text-primary)]"
-          >
-            {showDemoPins ? 'Sembunyikan daftar PIN Preview' : 'Lihat daftar PIN Preview cabang ini'}
-          </button>
-          {showDemoPins ? (
-            <ul className="mt-2 space-y-1 text-[0.8125rem] text-[var(--text-muted)] tabular-nums">
-              {activeBarbers.map((b) => (
-                <li key={b.id}>
-                  {b.name}: PIN <strong className="text-[var(--text-primary)]">{b.pinCode}</strong>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      ) : null}
     </div>
   );
 }

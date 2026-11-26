@@ -6,7 +6,7 @@ import { ErrorView, LoadingView } from '@/components/ui/StateViews';
 import { LockIcon, PrinterIcon } from '@/components/ui/Icons';
 
 export function WorkspaceHub() {
-  const { snapshot, loading, error, mode, refresh } = useCutboxStore();
+  const { snapshot, loading, error, refresh } = useCutboxStore();
 
   return (
     <div className="min-h-dvh flex flex-col bg-[var(--bg-canvas)]">
@@ -16,14 +16,8 @@ export function WorkspaceHub() {
           <span className="font-display text-[1.5rem] font-extrabold leading-none text-[var(--text-primary)]">
             THE CUTBOX
           </span>
-          <span className="inline-flex items-center gap-1.5 text-[0.8125rem] text-[var(--text-muted)]">
-            <span
-              aria-hidden="true"
-              className={`h-1.5 w-1.5 rounded-full ${
-                mode === 'supabase' ? 'bg-[var(--status-success)]' : 'bg-[var(--status-warning)]'
-              }`}
-            />
-            {mode === 'supabase' ? 'Supabase Live' : 'Mode Preview Lokal'}
+          <span className="text-[0.8125rem] text-[var(--text-muted)]">
+            3 Cabang Barbershop
           </span>
         </div>
       </header>
@@ -34,8 +28,7 @@ export function WorkspaceHub() {
             PILIH PORTAL THE CUTBOX
           </h1>
           <p className="mt-2 max-w-[65ch] text-[0.9375rem] text-[var(--text-muted)]">
-            Portal Cabang dan Portal Owner dipisah agar tablet toko tetap fokus untuk pelanggan &amp;
-            kapster, sedangkan data omzet dan audit hanya bisa dibuka oleh Owner.
+            Akses tablet toko dan monitor Owner dipisah agar perangkat cabang tetap fokus melayani pelanggan.
           </p>
         </div>
 
@@ -51,12 +44,11 @@ export function WorkspaceHub() {
                   <div className="flex items-center gap-2.5">
                     <PrinterIcon className="h-5 w-5 text-[var(--text-primary)]" />
                     <h2 className="text-[1.125rem] font-semibold tracking-tight text-[var(--text-primary)]">
-                      Portal Cabang (Kiosk &amp; Kapster)
+                      Portal Cabang (Antrian &amp; Kapster)
                     </h2>
                   </div>
                   <p className="mt-2 text-[0.9375rem] text-[var(--text-muted)]">
-                    Buka di Tablet Android meja depan tiap cabang. Terisolasi penuh tanpa akses ke
-                    omzet cabang lain atau menu Owner.
+                    Dibuka di tablet meja depan tiap cabang untuk cetak nomor antrian pelanggan dan kasir kapster.
                   </p>
 
                   <div className="mt-5 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
@@ -78,7 +70,7 @@ export function WorkspaceHub() {
                             href={`/kiosk?branch=${encodeURIComponent(branch.id)}`}
                             className="inline-flex h-11 items-center rounded bg-[var(--text-primary)] px-3.5 text-[0.8125rem] font-semibold text-[var(--bg-canvas)] hover:bg-white transition-colors"
                           >
-                            Kiosk
+                            Antrian
                           </Link>
                           <Link
                             href={`/barber?branch=${encodeURIComponent(branch.id)}`}
@@ -91,11 +83,6 @@ export function WorkspaceHub() {
                     ))}
                   </div>
                 </div>
-
-                <p className="mt-4 text-[0.8125rem] text-[var(--text-muted)]">
-                  Subdomain cabang: <code>kiosk.&lt;domain&gt;</code> (lokal:{' '}
-                  <code>kiosk.localhost:3000</code>)
-                </p>
               </section>
 
               <section className="flex flex-col justify-between rounded-md border border-[var(--border-subtle)] border-t-2 border-t-[var(--accent-crimson)] bg-[var(--bg-surface)] p-5 sm:p-6">
@@ -103,12 +90,11 @@ export function WorkspaceHub() {
                   <div className="flex items-center gap-2.5">
                     <LockIcon className="h-5 w-5 text-[var(--accent-crimson-text)]" />
                     <h2 className="text-[1.125rem] font-semibold tracking-tight text-[var(--text-primary)]">
-                      Portal Owner (Terkunci PIN)
+                      Portal Owner
                     </h2>
                   </div>
                   <p className="mt-2 text-[0.9375rem] text-[var(--text-muted)]">
-                    Khusus HP dan laptop Owner untuk memantau omzet Cash vs QRIS 3 cabang,
-                    performa kapster, selisih tutup shift, dan pengaturan harga.
+                    Khusus Owner untuk memantau omzet Cash vs QRIS 3 cabang, performa kapster, laporan tutup shift, dan harga layanan.
                   </p>
 
                   <div className="mt-6">
@@ -121,11 +107,6 @@ export function WorkspaceHub() {
                     </Link>
                   </div>
                 </div>
-
-                <p className="mt-6 border-t border-[var(--border-subtle)] pt-4 text-[0.8125rem] text-[var(--text-muted)]">
-                  Subdomain owner: <code>owner.&lt;domain&gt;</code> (lokal:{' '}
-                  <code>owner.localhost:3000</code>)
-                </p>
               </section>
             </div>
           )}

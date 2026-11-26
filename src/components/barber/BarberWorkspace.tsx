@@ -23,7 +23,7 @@ export function BarberWorkspace() {
   const searchParams = useSearchParams();
   const branchParam = searchParams.get('branch');
 
-  const { snapshot, loading, error, mode, refresh, repo } = useCutboxStore();
+  const { snapshot, loading, error, refresh, repo } = useCutboxStore();
   const [selectedBranchId, setSelectedBranchId] = useState(branchParam ?? '');
   const [unlockedBarber, setUnlockedBarber] = useState<Barber | null>(null);
   const [activeTab, setActiveTab] = useState<BarberTab>('queue');
@@ -71,7 +71,6 @@ export function BarberWorkspace() {
         <PinGate
           branches={snapshot.branches}
           barbers={snapshot.barbers}
-          mode={mode}
           selectedBranchId={activeBranch.id}
           onSelectBranch={(id) => {
             setSelectedBranchId(id);

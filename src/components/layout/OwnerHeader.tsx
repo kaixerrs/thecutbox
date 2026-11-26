@@ -3,15 +3,14 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import type { DataMode } from '@/types/cutbox';
 import { LogoutIcon, MonitorIcon, SlidersIcon } from '@/components/ui/Icons';
 
 const OWNER_NAV = [
   { href: '/owner', label: 'Monitor', Icon: MonitorIcon },
-  { href: '/setup', label: 'Setup & Printer', Icon: SlidersIcon },
+  { href: '/owner/settings', label: 'Pengaturan', Icon: SlidersIcon },
 ];
 
-export function OwnerHeader({ mode }: { mode: DataMode }) {
+export function OwnerHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
@@ -40,15 +39,6 @@ export function OwnerHeader({ mode }: { mode: DataMode }) {
             </Link>
             <span className="text-[0.8125rem] text-[var(--text-muted)] whitespace-nowrap">
               Portal Owner
-            </span>
-            <span className="hidden sm:inline-flex items-center gap-1.5 text-[0.8125rem] text-[var(--text-muted)] whitespace-nowrap">
-              <span
-                aria-hidden="true"
-                className={`h-1.5 w-1.5 rounded-full ${
-                  mode === 'supabase' ? 'bg-[var(--status-success)]' : 'bg-[var(--status-warning)]'
-                }`}
-              />
-              {mode === 'supabase' ? 'Live' : 'Preview'}
             </span>
           </div>
 

@@ -15,6 +15,12 @@ interface BranchPrinterSettingsProps {
   onFeedback: (type: 'ok' | 'err', text: string) => void;
 }
 
+function formatPrinterModeLabel(mode: PrinterMode): string {
+  if (mode === 'rawbt') return 'Cetak Otomatis Tablet';
+  if (mode === 'browser') return 'Dialog Cetak Browser';
+  return 'Tampil di Layar Saja';
+}
+
 export function BranchPrinterSettings({
   branches,
   onSaveBranch,
@@ -60,7 +66,7 @@ export function BranchPrinterSettings({
               <div className="mt-2 text-[0.8125rem] text-[var(--text-muted)]">
                 Printer:{' '}
                 <strong className="text-[var(--text-primary)]">
-                  {branch.printerMode} ({branch.printerWidth})
+                  {formatPrinterModeLabel(branch.printerMode)} ({branch.printerWidth})
                 </strong>
               </div>
             </div>
@@ -125,9 +131,9 @@ export function BranchPrinterSettings({
               }
               className="mt-1.5 h-11 w-full rounded border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-[0.9375rem]"
             >
-              <option value="preview">Preview Layar (Tes / Tanpa Printer)</option>
-              <option value="rawbt">RawBT Android Bridge (Auto-Print Tablet)</option>
-              <option value="browser">Print Dialog Browser (PC / USB)</option>
+              <option value="preview">Tampil di Layar Saja (Tanpa Cetak Langsung)</option>
+              <option value="rawbt">Cetak Otomatis Tablet (Printer Thermal)</option>
+              <option value="browser">Dialog Cetak Browser (Komputer / USB)</option>
             </select>
           </div>
           <div>

@@ -19,7 +19,7 @@ export function KioskWorkspace() {
   const searchParams = useSearchParams();
   const branchParam = searchParams.get('branch');
 
-  const { snapshot, loading, error, mode, refresh, repo } = useCutboxStore();
+  const { snapshot, loading, error, refresh, repo } = useCutboxStore();
   const [selectedBranchId, setSelectedBranchId] = useState<string>(() => {
     if (typeof window !== 'undefined') {
       const locked = window.localStorage.getItem(LOCKED_BRANCH_KEY);
@@ -109,7 +109,7 @@ export function KioskWorkspace() {
       const res = await fetch('/api/owner-auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin: ownerPinInput, verifyOnly: true }),
+        body: JSON.stringify({ password: ownerPinInput, verifyOnly: true }),
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
@@ -185,9 +185,6 @@ export function KioskWorkspace() {
           <div className="flex items-center gap-3">
             <span className="font-display text-[1.5rem] font-extrabold leading-none text-[var(--text-primary)]">
               THE CUTBOX
-            </span>
-            <span className="text-[0.8125rem] text-[var(--text-muted)]">
-              {mode === 'preview' ? 'Preview' : 'Live'}
             </span>
           </div>
 
@@ -387,24 +384,23 @@ export function KioskWorkspace() {
       >
         <form onSubmit={handleVerifyOwnerUnlock} className="space-y-4">
           <p className="text-[0.875rem] text-[var(--text-muted)]">
-            Masukkan PIN Owner untuk mengganti cabang yang dikunci di tablet ini.
+            Masukkan password atau PIN Owner untuk mengganti cabang yang dikunci di tablet ini.
           </p>
           <div>
             <label
               htmlFor="kiosk-owner-unlock-pin"
               className="block text-[0.8125rem] font-semibold text-[var(--text-muted)]"
             >
-              PIN Owner
+              Password / PIN Owner
             </label>
             <input
               id="kiosk-owner-unlock-pin"
               type="password"
-              inputMode="numeric"
               required
               value={ownerPinInput}
               onChange={(e) => setOwnerPinInput(e.target.value)}
-              placeholder="••••••"
-              className="mt-1.5 h-12 w-full rounded border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 text-center text-[1.25rem] font-bold tracking-[0.3em] tabular-nums"
+              placeholder="Masukkan password Owner"
+              className="mt-1.5 h-12 w-full rounded border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 text-[0.9375rem] font-medium"
             />
           </div>
           {unlockError ? (

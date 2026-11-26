@@ -192,3 +192,12 @@ create policy "cutbox_tickets_all" on public.queue_tickets for all to anon, auth
 create policy "cutbox_transactions_all" on public.transactions for all to anon, authenticated using (true) with check (true);
 create policy "cutbox_closings_all" on public.shift_closings for all to anon, authenticated using (true) with check (true);
 create policy "cutbox_audit_all" on public.audit_logs for all to anon, authenticated using (true) with check (true);
+
+create table if not exists public.app_settings (
+  key text primary key,
+  value text not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.app_settings enable row level security;
+create policy "cutbox_app_settings_all" on public.app_settings for all to anon, authenticated using (true) with check (true);
