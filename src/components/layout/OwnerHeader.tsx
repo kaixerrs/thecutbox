@@ -4,10 +4,11 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { DataMode } from '@/types/cutbox';
+import { LogoutIcon, MonitorIcon, SlidersIcon } from '@/components/ui/Icons';
 
 const OWNER_NAV = [
-  { href: '/owner', label: 'Monitor' },
-  { href: '/setup', label: 'Setup & Printer' },
+  { href: '/owner', label: 'Monitor', Icon: MonitorIcon },
+  { href: '/setup', label: 'Setup & Printer', Icon: SlidersIcon },
 ];
 
 export function OwnerHeader({ mode }: { mode: DataMode }) {
@@ -90,17 +91,21 @@ export function OwnerHeader({ mode }: { mode: DataMode }) {
         <div className="grid grid-cols-3">
           {OWNER_NAV.map((item) => {
             const active = pathname === item.href;
+            const { Icon } = item;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex min-h-[48px] items-center justify-center border-t-2 px-2 text-[0.8125rem] font-semibold transition-colors ${
+                aria-label={item.label}
+                title={item.label}
+                className={`flex min-h-[52px] items-center justify-center border-t-2 transition-colors ${
                   active
                     ? 'border-[var(--accent-crimson)] text-[var(--text-primary)]'
                     : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                {item.label}
+                <Icon className="h-6 w-6" />
+                <span className="sr-only">{item.label}</span>
               </Link>
             );
           })}
@@ -108,9 +113,12 @@ export function OwnerHeader({ mode }: { mode: DataMode }) {
             type="button"
             disabled={loggingOut}
             onClick={handleLogout}
-            className="flex min-h-[48px] items-center justify-center border-t-2 border-transparent px-2 text-[0.8125rem] font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+            aria-label={loggingOut ? 'Sedang keluar' : 'Keluar'}
+            title="Keluar"
+            className="flex min-h-[52px] items-center justify-center border-t-2 border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] disabled:opacity-50 transition-colors"
           >
-            {loggingOut ? 'Keluar...' : 'Keluar'}
+            <LogoutIcon className="h-6 w-6" />
+            <span className="sr-only">{loggingOut ? 'Sedang keluar' : 'Keluar'}</span>
           </button>
         </div>
       </nav>
