@@ -1,0 +1,17 @@
+{
+  "name": "The Cutbox - Sistem Antrian & Pantau 3 Cabang",
+  "short_name": "The Cutbox",
+  "description": "Aplikasi antrian cetak thermal, kasir kapster, dan monitor owner 3 cabang barbershop.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111315",
+  "theme_color": "#111315",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

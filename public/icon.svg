@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="The Cutbox">
+  <rect width="128" height="128" rx="16" fill="#111315"/>
+  <rect x="0" y="0" width="128" height="8" fill="#C81E1E"/>
+  <text x="64" y="82" text-anchor="middle" font-family="Arial Narrow, sans-serif" font-weight="800" font-size="56" letter-spacing="-2" fill="#F4F6F8">CB</text>
+</svg>
