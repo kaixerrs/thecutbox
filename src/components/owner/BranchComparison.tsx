@@ -5,7 +5,6 @@ import { formatRupiah } from '@/lib/utils/format';
 
 const BRANCH_ORIGIN = (process.env.NEXT_PUBLIC_BRANCH_ORIGIN ?? '').replace(/\/$/, '');
 const OWNER_SUB = (process.env.NEXT_PUBLIC_OWNER_SUBDOMAIN || 'owner').toLowerCase();
-const BRANCH_SUB = (process.env.NEXT_PUBLIC_BRANCH_SUBDOMAIN || 'kiosk').toLowerCase();
 
 function resolveBranchOrigin(): string {
   if (BRANCH_ORIGIN) return BRANCH_ORIGIN;
@@ -14,7 +13,7 @@ function resolveBranchOrigin(): string {
   if (hostname.toLowerCase().startsWith(`${OWNER_SUB}.`)) {
     const rootHost = hostname.slice(OWNER_SUB.length + 1);
     const portSuffix = port ? `:${port}` : '';
-    return `${protocol}//${BRANCH_SUB}.${rootHost}${portSuffix}`;
+    return `${protocol}//${rootHost}${portSuffix}`;
   }
   return '';
 }
@@ -145,7 +144,7 @@ export function BranchComparison({ summaries, selectedBranchId }: BranchComparis
 
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--border-subtle)] pt-2 text-[0.8125rem] font-semibold">
               <a
-                href={buildBranchHref('/kiosk', item.branch.id)}
+                href={buildBranchHref('/', item.branch.id)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-11 items-center text-[var(--text-primary)] underline underline-offset-4 hover:text-[var(--accent-crimson-text)]"
