@@ -51,7 +51,7 @@ export function OwnerWorkspace() {
     <div className="min-h-dvh flex flex-col bg-[var(--bg-canvas)]">
       <OwnerHeader />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 pb-20 sm:px-6 md:py-6 md:pb-8">
+      <main className="w-full flex-1 px-3 py-5 pb-20 sm:px-5 md:py-6 md:pb-8 lg:px-6">
         <div className="flex flex-col gap-4 pb-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h1 className="font-display text-[2rem] sm:text-[2.25rem] font-extrabold leading-[1.05] text-[var(--text-primary)]">

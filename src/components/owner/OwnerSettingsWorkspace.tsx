@@ -48,7 +48,7 @@ export function OwnerSettingsWorkspace() {
     <div className="min-h-dvh flex flex-col bg-[var(--bg-canvas)]">
       <OwnerHeader />
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 pb-20 sm:px-6 md:pb-8">
+      <main className="w-full flex-1 px-3 py-6 pb-20 sm:px-5 md:pb-8 lg:px-6">
         <div className="border-b border-[var(--border-subtle)] pb-5">
           <h1 className="font-display text-[2rem] sm:text-[2.25rem] font-extrabold leading-[1.05] text-[var(--text-primary)]">
             ATUR AKUN &amp; PRINTER

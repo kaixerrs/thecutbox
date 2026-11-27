@@ -29,7 +29,7 @@ export function OwnerHeader() {
     <>
       <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] no-print">
         <div className="h-[2px] w-full bg-[var(--accent-crimson)]" />
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="flex h-14 w-full items-center justify-between gap-4 px-3 sm:px-5 lg:px-6">
           <div className="flex items-center gap-3 min-w-0">
             <Link
               href="/owner"

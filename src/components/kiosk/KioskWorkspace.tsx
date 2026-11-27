@@ -180,8 +180,8 @@ export function KioskWorkspace() {
   return (
     <div className="min-h-dvh flex flex-col bg-[var(--bg-canvas)]">
       <div className="h-[2px] w-full bg-[var(--accent-crimson)] no-print" />
-      <header className="border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 sm:px-6 no-print">
-        <div className="mx-auto flex min-h-14 max-w-7xl flex-wrap items-center justify-between gap-2.5 py-2">
+      <header className="border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 sm:px-5 lg:px-6 no-print">
+        <div className="flex min-h-14 w-full flex-wrap items-center justify-between gap-2.5 py-2">
           <div className="flex items-center gap-3">
             <span className="font-display text-[1.5rem] font-extrabold leading-none text-[var(--text-primary)]">
               THE CUTBOX
@@ -251,7 +251,7 @@ export function KioskWorkspace() {
         </div>
       </header>
 
-      <main className="mx-auto grid w-full max-w-7xl flex-1 md:grid-cols-12 no-print">
+      <main className="grid w-full flex-1 md:grid-cols-12 no-print">
         <section className="md:col-span-7 p-4 sm:p-6 lg:p-10">
           <h1 className="font-display text-[2rem] sm:text-[2.25rem] font-extrabold leading-[1.05] text-[var(--text-primary)]">
             AMBIL NOMOR ANTRIAN CUKUR
