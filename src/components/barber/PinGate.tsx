@@ -29,7 +29,7 @@ export function PinGate({
   const attemptUnlock = (candidatePin: string) => {
     const matched = activeBarbers.find((b) => b.pinCode === candidatePin);
     if (!matched) {
-      setError('PIN salah atau kapster tidak aktif di cabang ini.');
+      setError('PIN salah, coba cek lagi ya.');
       setPin('');
       return;
     }
@@ -57,7 +57,7 @@ export function PinGate({
         </h1>
       </div>
       <p className="mt-2 text-[0.9375rem] text-[var(--text-muted)]">
-        Pilih cabang lalu masukkan PIN 4 digit pribadi.
+        Pilih cabang lu terus masukin PIN 4 digit ya.
       </p>
 
       <div className="mt-5">
@@ -65,7 +65,7 @@ export function PinGate({
           htmlFor="pin-branch-select"
           className="block text-[0.8125rem] font-semibold text-[var(--text-muted)]"
         >
-          Cabang Bertugas
+          Cabang Mana?
         </label>
         <select
           id="pin-branch-select"
@@ -148,7 +148,7 @@ export function PinGate({
           onClick={() => attemptUnlock(pin)}
           className="h-14 rounded bg-[var(--accent-crimson)] text-[0.9375rem] font-semibold text-white hover:bg-[var(--accent-crimson-hover)] transition-colors"
         >
-          Masuk
+          Gas
         </button>
       </div>
     </div>

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useCutboxStore } from '@/hooks/useCutboxStore';
+import { getTodayDateKey } from '@/lib/utils/format';
 import { OwnerHeader } from '@/components/layout/OwnerHeader';
 import { OwnerPasswordForm } from '@/components/owner/OwnerPasswordForm';
 import { ThermalTicketModal, type ThermalPrintJob } from '@/components/printer/ThermalTicketModal';
@@ -24,7 +25,7 @@ export function OwnerSettingsWorkspace() {
       ticket: {
         id: 'test-ticket',
         branchId: activeBranch.id,
-        serviceDate: '2026-11-27',
+        serviceDate: getTodayDateKey(),
         dailySeq: 99,
         ticketCode: `${activeBranch.code}-099`,
         customerName: 'Tes Printer',
@@ -50,10 +51,10 @@ export function OwnerSettingsWorkspace() {
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 pb-20 sm:px-6 md:pb-8">
         <div className="border-b border-[var(--border-subtle)] pb-5">
           <h1 className="font-display text-[2rem] sm:text-[2.25rem] font-extrabold leading-[1.05] text-[var(--text-primary)]">
-            PENGATURAN OWNER &amp; PRINTER
+            ATUR AKUN &amp; PRINTER
           </h1>
           <p className="mt-1.5 max-w-[65ch] text-[0.9375rem] text-[var(--text-muted)]">
-            Ganti password login Portal Owner dan uji hasil cetak tiket thermal tiap cabang.
+            Ganti password login Owner atau tes printer thermal tiap cabang di sini.
           </p>
         </div>
 
@@ -61,25 +62,25 @@ export function OwnerSettingsWorkspace() {
           {loading ? (
             <LoadingView />
           ) : error || !snapshot ? (
-            <ErrorView message={error ?? 'Gagal memuat pengaturan.'} onRetry={refresh} />
+            <ErrorView message={error ?? 'Gagal ngeload pengaturan.'} onRetry={refresh} />
           ) : (
             <div className="divide-y divide-[var(--border-subtle)]">
               <section className="pb-8">
                 <h2 className="text-[1.125rem] font-semibold tracking-tight text-[var(--text-primary)]">
-                  Keamanan Akun Owner
+                  Ganti Password Owner
                 </h2>
                 <p className="mt-1 text-[0.9375rem] text-[var(--text-muted)]">
-                  Password ini digunakan untuk masuk ke halaman Monitor Owner dan membuka kunci pindah cabang di tablet kasir.
+                  Dipake buat login dashboard Owner sama buka kunci pindah cabang di tablet toko.
                 </p>
                 <OwnerPasswordForm />
               </section>
 
               <section className="pt-8">
                 <h2 className="text-[1.125rem] font-semibold tracking-tight text-[var(--text-primary)]">
-                  Uji Cetak Tiket Thermal
+                  Tes Printer Cabang
                 </h2>
                 <p className="mt-1 max-w-[65ch] text-[0.9375rem] text-[var(--text-muted)]">
-                  Pastikan printer thermal cabang menyala dan terhubung ke perangkat, lalu tekan tombol uji cetak di bawah.
+                  Pastiin printer thermal udah nyala, terus klik tombol di bawah buat cek hasil cetaknya.
                 </p>
 
                 <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">

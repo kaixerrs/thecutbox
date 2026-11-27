@@ -113,8 +113,8 @@ export function detectAnomalies(snapshot: CutboxSnapshot): AnomalyAlert[] {
         severity: cancelledToday.length >= 3 ? 'high' : 'warning',
         branchId: branch.id,
         branchName: branch.name,
-        title: `${cancelledToday.length} tiket dibatalkan hari ini`,
-        detail: `Periksa alasan pembatalan di log cabang ${branch.name} untuk memastikan bukan cukuran tunai tidak tercatat.`,
+        title: `Ada ${cancelledToday.length} tiket dibatalin hari ini`,
+        detail: `Cek alasan batal di log ${branch.name} biar aman dan nggak ada cukuran tunai yang kelewat.`,
       });
     }
 
@@ -130,8 +130,8 @@ export function detectAnomalies(snapshot: CutboxSnapshot): AnomalyAlert[] {
         severity: 'warning',
         branchId: branch.id,
         branchName: branch.name,
-        title: `${staleTickets.length} antrian aktif lebih dari 2 jam`,
-        detail: `Tiket ${staleTickets.map((t) => t.ticketCode).join(', ')} belum diselesaikan atau dibatalkan.`,
+        title: `Ada ${staleTickets.length} antrian nyangkut lebih dari 2 jam`,
+        detail: `Tiket ${staleTickets.map((t) => t.ticketCode).join(', ')} belum beres atau belum dibatalin.`,
       });
     }
   }
@@ -144,8 +144,8 @@ export function detectAnomalies(snapshot: CutboxSnapshot): AnomalyAlert[] {
         severity: 'high',
         branchId: closing.branchId,
         branchName,
-        title: `Selisih kas tutup shift minus ${formatRupiah(Math.abs(closing.variance))}`,
-        detail: `Tanggal ${closing.closingDate}: sistem mencatat ${formatRupiah(closing.expectedCash)}, fisik disetor ${formatRupiah(closing.actualCash)}.`,
+        title: `Kas tutup shift kurang ${formatRupiah(Math.abs(closing.variance))}`,
+        detail: `Tanggal ${closing.closingDate}: di sistem ${formatRupiah(closing.expectedCash)}, yang disetor ${formatRupiah(closing.actualCash)}.`,
       });
     }
   }

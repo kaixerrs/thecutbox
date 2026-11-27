@@ -22,13 +22,13 @@ export function BarberRecapPanel({
     <section className="space-y-5">
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 tabular-nums">
         <div className="min-w-0 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 sm:p-5">
-          <div className="text-[0.8125rem] text-[var(--text-muted)]">Kepala Selesai</div>
+          <div className="text-[0.8125rem] text-[var(--text-muted)]">Udah Cukur</div>
           <div className="mt-1 text-[1.125rem] sm:text-[1.5rem] font-bold tracking-tight text-[var(--text-primary)]">
             {transactions.length} orang
           </div>
         </div>
         <div className="min-w-0 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 sm:p-5">
-          <div className="text-[0.8125rem] text-[var(--text-muted)]">Cash (Tunai)</div>
+          <div className="text-[0.8125rem] text-[var(--text-muted)]">Cash di Tangan</div>
           <div className="mt-1 truncate text-[1.125rem] sm:text-[1.5rem] font-bold tracking-tight text-[var(--text-primary)]">
             {formatRupiah(cashTotal)}
           </div>
@@ -43,8 +43,8 @@ export function BarberRecapPanel({
 
       {transactions.length === 0 ? (
         <EmptyView
-          title="Belum ada transaksi selesai hari ini"
-          description="Selesaikan layanan dari tab Antrian Cabang untuk mencatat pemasukan Cash atau QRIS."
+          title="Belum ada cukuran beres hari ini"
+          description="Selesain antrian dulu di tab Antrian biar Cash sama QRIS-nya kecatet di sini."
         />
       ) : (
         <ul className="divide-y divide-[var(--border-subtle)] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)]">

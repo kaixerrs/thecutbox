@@ -7,7 +7,7 @@ import { LogoutIcon, MonitorIcon, SlidersIcon } from '@/components/ui/Icons';
 
 const OWNER_NAV = [
   { href: '/owner', label: 'Monitor', Icon: MonitorIcon },
-  { href: '/owner/settings', label: 'Pengaturan', Icon: SlidersIcon },
+  { href: '/owner/settings', label: 'Atur Akun', Icon: SlidersIcon },
 ];
 
 export function OwnerHeader() {
@@ -38,7 +38,7 @@ export function OwnerHeader() {
               THE CUTBOX
             </Link>
             <span className="text-[0.8125rem] text-[var(--text-muted)] whitespace-nowrap">
-              Portal Owner
+              Owner Mode
             </span>
           </div>
 

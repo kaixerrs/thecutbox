@@ -31,6 +31,24 @@ export const blindClosingSchema = z.object({
   notes: z.string().trim().max(240).default(''),
 });
 
+export const createBranchSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z0-9]{1,4}$/, 'Kode cabang 1-4 huruf/angka ya, contoh: D.'),
+  name: z.string().trim().min(2, 'Nama cabang minimal 2 karakter.').max(60),
+  address: z.string().trim().max(160).default(''),
+  phone: z.string().trim().max(30).default(''),
+  printerMode: z.enum(['rawbt', 'browser', 'preview']).default('preview'),
+  printerWidth: z.enum(['58mm', '80mm']).default('58mm'),
+  receiptFooter: z
+    .string()
+    .trim()
+    .max(140)
+    .default('Terima kasih sudah cukur di The Cutbox.'),
+});
+
 export const updateBranchSchema = z.object({
   id: z.string().min(1),
   name: z.string().trim().min(2, 'Nama cabang minimal 2 karakter.').max(60),
@@ -45,6 +63,10 @@ export const createBarberSchema = z.object({
   branchId: z.string().min(1, 'Pilih cabang.'),
   name: z.string().trim().min(2, 'Nama kapster minimal 2 karakter.').max(50),
   pinCode: z.string().regex(/^\d{4}$/, 'PIN harus 4 digit angka.'),
+});
+
+export const updateBarberSchema = createBarberSchema.extend({
+  id: z.string().min(1),
 });
 
 export const upsertServiceSchema = z.object({

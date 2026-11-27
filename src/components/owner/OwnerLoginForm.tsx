@@ -13,7 +13,7 @@ export function OwnerLoginForm() {
 
   const submitLogin = async (candidate: string) => {
     if (!candidate.trim()) {
-      setError('Masukkan password atau PIN Owner.');
+      setError('Masukin password atau PIN Owner dulu.');
       return;
     }
     setSubmitting(true);
@@ -26,14 +26,14 @@ export function OwnerLoginForm() {
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
-        setError(data.error ?? 'Password atau PIN Owner salah.');
+        setError(data.error ?? 'Password atau PIN salah.');
         setPassword('');
         return;
       }
       router.push('/owner');
       router.refresh();
     } catch {
-      setError('Gagal menghubungi server. Silakan coba lagi.');
+      setError('Server lagi susah dihubungin, coba lagi ya.');
     } finally {
       setSubmitting(false);
     }
@@ -45,11 +45,11 @@ export function OwnerLoginForm() {
         <div className="flex items-center gap-2.5">
           <LockIcon className="h-5 w-5 text-[var(--accent-crimson-text)]" />
           <h1 className="font-display text-[1.75rem] font-extrabold leading-none text-[var(--text-primary)]">
-            PORTAL OWNER THE CUTBOX
+            MASUK DULU, BOS
           </h1>
         </div>
         <p className="mt-2 text-[0.9375rem] text-[var(--text-muted)]">
-          Masukkan password atau PIN Owner untuk memantau omzet, antrian 3 cabang, dan laporan tutup shift.
+          Masukin password atau PIN Owner buat cek omzet, antrian 3 cabang, sama setoran shift.
         </p>
 
         <form
@@ -72,7 +72,7 @@ export function OwnerLoginForm() {
                 onClick={() => setShowPassword((prev) => !prev)}
                 className="text-[0.8125rem] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
-                {showPassword ? 'Sembunyikan' : 'Tampilkan'}
+                {showPassword ? 'Tutup' : 'Intip'}
               </button>
             </div>
             <input
@@ -85,7 +85,7 @@ export function OwnerLoginForm() {
                 setPassword(e.target.value);
                 setError('');
               }}
-              placeholder="Masukkan password atau PIN"
+              placeholder="Ketik password atau PIN di sini"
               className="mt-1.5 h-12 w-full rounded border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 text-[0.9375rem] font-medium text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
             />
           </div>
@@ -101,7 +101,7 @@ export function OwnerLoginForm() {
             disabled={submitting}
             className="h-12 w-full rounded bg-[var(--accent-crimson)] px-4 text-[0.9375rem] font-semibold text-white hover:bg-[var(--accent-crimson-hover)] disabled:opacity-60 transition-colors"
           >
-            {submitting ? 'Memeriksa...' : 'Masuk Monitor Owner'}
+            {submitting ? 'Lagi ngecek...' : 'Gas Masuk'}
           </button>
         </form>
       </div>

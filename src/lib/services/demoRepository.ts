@@ -115,6 +115,9 @@ export class DemoCutboxRepository implements CutboxRepository {
     const store = readStore();
     const index = store.tickets.findIndex((t) => t.id === ticketId);
     if (index === -1) throw new Error('Tiket antrian tidak ditemukan.');
+    if (store.tickets[index].status !== 'waiting') {
+      throw new Error('Antrian ini udah mulai dikerjain atau dibatalin.');
+    }
 
     const updated: QueueTicket = {
       ...store.tickets[index],
@@ -135,6 +138,10 @@ export class DemoCutboxRepository implements CutboxRepository {
     const store = readStore();
     const index = store.tickets.findIndex((t) => t.id === input.ticketId);
     if (index === -1) throw new Error('Tiket antrian tidak ditemukan.');
+    const currentStatus = store.tickets[index].status;
+    if (currentStatus !== 'waiting' && currentStatus !== 'in_progress') {
+      throw new Error('Tiket ini udah selesai atau dibatalin.');
+    }
 
     const items: TransactionItem[] = input.serviceIds.map((serviceId) => {
       const service = store.services.find((s) => s.id === serviceId);
@@ -188,6 +195,9 @@ export class DemoCutboxRepository implements CutboxRepository {
     if (index === -1) throw new Error('Tiket antrian tidak ditemukan.');
 
     const ticket = store.tickets[index];
+    if (ticket.status !== 'waiting' && ticket.status !== 'in_progress') {
+      throw new Error('Tiket ini udah selesai atau udah dibatalin.');
+    }
     const now = new Date().toISOString();
     const updated: QueueTicket = {
       ...ticket,
@@ -271,6 +281,32 @@ export class DemoCutboxRepository implements CutboxRepository {
     return closing;
   }
 
+  async createBranch(
+    input: Pick<
+      Branch,
+      'code' | 'name' | 'address' | 'phone' | 'printerMode' | 'printerWidth' | 'receiptFooter'
+    >,
+  ): Promise<Branch> {
+    const store = readStore();
+    const code = input.code.trim().toUpperCase();
+    if (store.branches.some((b) => b.code.toUpperCase() === code)) {
+      throw new Error('Kode cabang udah dipake cabang lain, pakai kode lain ya.');
+    }
+    const created: Branch = {
+      id: makeId('branch'),
+      code,
+      name: input.name.trim(),
+      address: input.address.trim(),
+      phone: input.phone.trim(),
+      printerMode: input.printerMode,
+      printerWidth: input.printerWidth,
+      receiptFooter: input.receiptFooter.trim(),
+      isActive: true,
+    };
+    writeStore({ ...store, branches: [...store.branches, created] });
+    return created;
+  }
+
   async updateBranch(
     branch: Pick<
       Branch,
@@ -284,8 +320,37 @@ export class DemoCutboxRepository implements CutboxRepository {
     writeStore({ ...store, branches });
   }
 
+  async deleteBranch(branchId: string): Promise<void> {
+    const store = readStore();
+    if (store.branches.length <= 1) {
+      throw new Error('Minimal harus ada 1 cabang aktif.');
+    }
+    const hasHistory =
+      store.transactions.some((t) => t.branchId === branchId) ||
+      store.shiftClosings.some((s) => s.branchId === branchId);
+    if (hasHistory) {
+      throw new Error(
+        'Cabang ini udah punya riwayat transaksi, jadi nggak bisa dihapus biar data omzet aman.',
+      );
+    }
+    writeStore({
+      ...store,
+      branches: store.branches.filter((b) => b.id !== branchId),
+      barbers: store.barbers.filter((b) => b.branchId !== branchId),
+      branchPrices: store.branchPrices.filter((bp) => bp.branchId !== branchId),
+      tickets: store.tickets.filter((t) => t.branchId !== branchId),
+      auditLogs: store.auditLogs.filter((a) => a.branchId !== branchId),
+    });
+  }
+
   async createBarber(input: { branchId: string; name: string; pinCode: string }): Promise<Barber> {
     const store = readStore();
+    const duplicate = store.barbers.some(
+      (b) => b.branchId === input.branchId && b.pinCode === input.pinCode,
+    );
+    if (duplicate) {
+      throw new Error('PIN ini udah dipake kapster lain di cabang yang sama. Pakai 4 angka lain ya.');
+    }
     const barber: Barber = {
       id: makeId('barber'),
       branchId: input.branchId,
@@ -297,10 +362,60 @@ export class DemoCutboxRepository implements CutboxRepository {
     return barber;
   }
 
+  async updateBarber(input: {
+    id: string;
+    branchId: string;
+    name: string;
+    pinCode: string;
+  }): Promise<Barber> {
+    const store = readStore();
+    const duplicate = store.barbers.some(
+      (b) => b.id !== input.id && b.branchId === input.branchId && b.pinCode === input.pinCode,
+    );
+    if (duplicate) {
+      throw new Error('PIN ini udah dipake kapster lain di cabang yang sama. Pakai 4 angka lain ya.');
+    }
+    let updated: Barber | null = null;
+    const barbers = store.barbers.map((b) => {
+      if (b.id !== input.id) return b;
+      updated = {
+        ...b,
+        branchId: input.branchId,
+        name: input.name.trim(),
+        pinCode: input.pinCode,
+      };
+      return updated;
+    });
+    if (!updated) throw new Error('Kapster tidak ditemukan.');
+    writeStore({ ...store, barbers });
+    return updated;
+  }
+
   async toggleBarberActive(barberId: string, isActive: boolean): Promise<void> {
     const store = readStore();
     const barbers = store.barbers.map((b) => (b.id === barberId ? { ...b, isActive } : b));
     writeStore({ ...store, barbers });
+  }
+
+  async deleteBarber(barberId: string): Promise<void> {
+    const store = readStore();
+    const hasHistory =
+      store.transactions.some((t) => t.barberId === barberId) ||
+      store.shiftClosings.some((s) => s.barberId === barberId);
+    if (hasHistory) {
+      throw new Error(
+        'Kapster ini udah punya riwayat transaksi, jadi nggak bisa dihapus permanen biar data omzet aman. Pakai tombol Nonaktif aja ya.',
+      );
+    }
+
+    const barbers = store.barbers.filter((b) => b.id !== barberId);
+    const tickets = store.tickets.map((t) => ({
+      ...t,
+      requestedBarberId: t.requestedBarberId === barberId ? null : t.requestedBarberId,
+      assignedBarberId: t.assignedBarberId === barberId ? null : t.assignedBarberId,
+      cancelledByBarberId: t.cancelledByBarberId === barberId ? null : t.cancelledByBarberId,
+    }));
+    writeStore({ ...store, barbers, tickets });
   }
 
   async upsertService(input: {
@@ -343,6 +458,13 @@ export class DemoCutboxRepository implements CutboxRepository {
     const store = readStore();
     const services = store.services.map((s) => (s.id === serviceId ? { ...s, isActive } : s));
     writeStore({ ...store, services });
+  }
+
+  async deleteService(serviceId: string): Promise<void> {
+    const store = readStore();
+    const services = store.services.filter((s) => s.id !== serviceId);
+    const branchPrices = store.branchPrices.filter((bp) => bp.serviceId !== serviceId);
+    writeStore({ ...store, services, branchPrices });
   }
 
   async setBranchPriceOverride(

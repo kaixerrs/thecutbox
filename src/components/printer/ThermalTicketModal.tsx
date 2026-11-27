@@ -61,9 +61,9 @@ export function ThermalTicketModal({
     if (res.status === 'sent_rawbt') {
       setFeedback('Perintah cetak dikirim ke printer thermal.');
     } else if (res.status === 'sent_browser') {
-      setFeedback('Dialog cetak browser dibuka untuk kertas thermal.');
+      setFeedback('Dialog cetak dibuka untuk kertas thermal.');
     } else {
-      setFeedback('Mode layar aktif. Klik Cetak Browser untuk mencetak langsung.');
+      setFeedback('Mode layar aktif. Klik Cetak untuk mencetak langsung.');
     }
   };
 
@@ -223,7 +223,7 @@ export function ThermalTicketModal({
             className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2.5 text-[0.9375rem] font-semibold text-[var(--text-primary)] hover:border-[var(--text-primary)] transition-colors"
           >
             <PrinterIcon className="h-4 w-4" />
-            Cetak Browser
+            Cetak
           </button>
           <button
             type="button"

@@ -36,7 +36,7 @@ export function BarberWorkspace() {
   if (loading) {
     return (
       <div className="mx-auto max-w-5xl p-4 sm:p-6">
-        <LoadingView label="Memuat Mode Kapster..." />
+        <LoadingView label="Bentar, lagi buka Mode Kapster..." />
       </div>
     );
   }
@@ -44,7 +44,7 @@ export function BarberWorkspace() {
   if (error || !snapshot) {
     return (
       <div className="mx-auto max-w-5xl p-4 sm:p-6">
-        <ErrorView message={error ?? 'Data cabang tidak tersedia.'} onRetry={refresh} />
+        <ErrorView message={error ?? 'Data cabangnya nggak kebaca.'} onRetry={refresh} />
       </div>
     );
   }
@@ -54,7 +54,12 @@ export function BarberWorkspace() {
     snapshot.branches.find((b) => b.id === branchParam) ??
     snapshot.branches[0];
 
-  if (!unlockedBarber || unlockedBarber.branchId !== activeBranch.id) {
+  const currentBarber =
+    snapshot.barbers.find(
+      (b) => b.id === unlockedBarber?.id && b.isActive && b.branchId === activeBranch.id,
+    ) ?? null;
+
+  if (!currentBarber) {
     return (
       <div className="min-h-dvh bg-[var(--bg-canvas)] px-4 py-6 sm:px-6">
         <div className="mx-auto mb-6 flex max-w-[380px] items-center justify-between">
@@ -93,7 +98,7 @@ export function BarberWorkspace() {
   const myTransactionsToday = snapshot.transactions.filter(
     (tx) =>
       tx.branchId === activeBranch.id &&
-      tx.barberId === unlockedBarber.id &&
+      tx.barberId === currentBarber.id &&
       getTodayDateKey(new Date(tx.createdAt)) === todayKey,
   );
   const myCashToday = myTransactionsToday
@@ -107,7 +112,7 @@ export function BarberWorkspace() {
     setActionError(null);
     setBusyTicketId(ticketId);
     try {
-      await repo.startTicket(ticketId, unlockedBarber.id);
+      await repo.startTicket(ticketId, currentBarber.id);
       await refresh();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Gagal memulai cukuran.');
@@ -123,10 +128,10 @@ export function BarberWorkspace() {
       const ticket = await repo.createTicket({
         branchId: activeBranch.id,
         customerName: 'Walk-in',
-        requestedBarberId: unlockedBarber.id,
+        requestedBarberId: currentBarber.id,
         source: 'barber_walkin',
       });
-      await repo.startTicket(ticket.id, unlockedBarber.id);
+      await repo.startTicket(ticket.id, currentBarber.id);
       await refresh();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Gagal membuat tiket walk-in.');
@@ -142,7 +147,7 @@ export function BarberWorkspace() {
         <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center justify-between gap-3 py-2">
           <div className="flex items-baseline gap-3">
             <span className="font-display text-[1.5rem] font-extrabold leading-none text-[var(--text-primary)]">
-              {unlockedBarber.name.toUpperCase()}
+              {currentBarber.name.toUpperCase()}
             </span>
             <span className="text-[0.8125rem] text-[var(--text-muted)]">
               {activeBranch.name}
@@ -154,7 +159,7 @@ export function BarberWorkspace() {
               href={`/kiosk?branch=${encodeURIComponent(activeBranch.id)}`}
               className="inline-flex h-11 items-center rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-[0.8125rem] font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)]"
             >
-              Buka Kiosk
+              Ke Kiosk
             </Link>
             <button
               type="button"
@@ -162,7 +167,7 @@ export function BarberWorkspace() {
               className="inline-flex h-11 items-center gap-2 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-[0.8125rem] font-semibold text-[var(--text-primary)] hover:border-[var(--text-primary)]"
             >
               <LockIcon className="h-4 w-4" />
-              Kunci / Ganti PIN
+              Ganti Kapster
             </button>
           </div>
         </div>
@@ -175,9 +180,9 @@ export function BarberWorkspace() {
           aria-label="Menu kapster"
         >
           {[
-            { key: 'queue' as const, label: `Antrian Cabang (${activeQueue.length})` },
-            { key: 'recap' as const, label: `Rekap Saya (${myTransactionsToday.length})` },
-            { key: 'closing' as const, label: 'Tutup Shift Buta' },
+            { key: 'queue' as const, label: `Antrian (${activeQueue.length})` },
+            { key: 'recap' as const, label: `Rekap Gue (${myTransactionsToday.length})` },
+            { key: 'closing' as const, label: 'Tutup Shift' },
           ].map((tab) => (
             <button
               key={tab.key}
@@ -229,7 +234,7 @@ export function BarberWorkspace() {
                 kind: 'receipt',
                 branch: activeBranch,
                 transaction: tx,
-                barberName: unlockedBarber.name,
+                barberName: currentBarber.name,
                 ticketCode,
               })
             }
@@ -240,8 +245,8 @@ export function BarberWorkspace() {
           <BlindClosingPanel
             branchId={activeBranch.id}
             branchName={activeBranch.name}
-            barberId={unlockedBarber.id}
-            barberName={unlockedBarber.name}
+            barberId={currentBarber.id}
+            barberName={currentBarber.name}
             onSubmitClosing={async (payload) => {
               await repo.submitBlindClosing(payload);
               await refresh();
@@ -253,7 +258,7 @@ export function BarberWorkspace() {
       <CheckoutModal
         ticket={checkoutTicket}
         branchId={activeBranch.id}
-        barberId={unlockedBarber.id}
+        barberId={currentBarber.id}
         services={snapshot.services}
         branchPrices={snapshot.branchPrices}
         onClose={() => setCheckoutTicket(null)}
@@ -264,7 +269,7 @@ export function BarberWorkspace() {
             kind: 'receipt',
             branch: activeBranch,
             transaction,
-            barberName: unlockedBarber.name,
+            barberName: currentBarber.name,
             ticketCode: ticket.ticketCode,
           };
           if (activeBranch.printerMode === 'rawbt') {
@@ -277,10 +282,10 @@ export function BarberWorkspace() {
 
       <CancelTicketModal
         ticket={cancelTicket}
-        barberId={unlockedBarber.id}
+        barberId={currentBarber.id}
         onClose={() => setCancelTicket(null)}
         onConfirm={async (ticketId, reason) => {
-          await repo.cancelTicket({ ticketId, barberId: unlockedBarber.id, reason });
+          await repo.cancelTicket({ ticketId, barberId: currentBarber.id, reason });
           setCancelTicket(null);
           await refresh();
         }}

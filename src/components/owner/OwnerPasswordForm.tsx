@@ -17,11 +17,11 @@ export function OwnerPasswordForm() {
     setSuccess('');
 
     if (newPassword.trim().length < 4) {
-      setError('Password baru minimal 4 karakter.');
+      setError('Password baru minimal 4 karakter ya.');
       return;
     }
     if (newPassword !== confirmPassword) {
-      setError('Konfirmasi password baru tidak cocok.');
+      setError('Password barunya nggak sama, coba cek lagi.');
       return;
     }
 
@@ -35,16 +35,16 @@ export function OwnerPasswordForm() {
 
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
-        setError(data.error ?? 'Gagal mengganti password.');
+        setError(data.error ?? 'Gagal ganti password.');
         return;
       }
 
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-      setSuccess('Password Owner berhasil diperbarui dan langsung berlaku untuk login berikutnya.');
+      setSuccess('Sip, password udah keganti. Login berikutnya pake yang baru ya.');
     } catch {
-      setError('Gagal menghubungi server. Silakan coba lagi.');
+      setError('Server lagi susah dihubungin, coba lagi ya.');
     } finally {
       setSubmitting(false);
     }
@@ -57,7 +57,7 @@ export function OwnerPasswordForm() {
           htmlFor="current-owner-password"
           className="block text-[0.8125rem] font-semibold text-[var(--text-muted)]"
         >
-          Password / PIN Saat Ini
+          Password Sekarang
         </label>
         <input
           id="current-owner-password"
@@ -75,7 +75,7 @@ export function OwnerPasswordForm() {
           htmlFor="new-owner-password"
           className="block text-[0.8125rem] font-semibold text-[var(--text-muted)]"
         >
-          Password / PIN Baru (Minimal 4 Karakter)
+          Password Baru (Min. 4 Karakter)
         </label>
         <input
           id="new-owner-password"
@@ -131,7 +131,7 @@ export function OwnerPasswordForm() {
         disabled={submitting}
         className="h-11 rounded bg-[var(--accent-crimson)] px-5 text-[0.9375rem] font-semibold text-white hover:bg-[var(--accent-crimson-hover)] disabled:opacity-60 transition-colors"
       >
-        {submitting ? 'Menyimpan...' : 'Simpan Password Baru'}
+        {submitting ? 'Lagi nyimpen...' : 'Simpan Password'}
       </button>
     </form>
   );

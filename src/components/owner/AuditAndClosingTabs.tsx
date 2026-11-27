@@ -1,6 +1,10 @@
+'use client';
+
 import type { CutboxSnapshot, DateRangeKey } from '@/types/cutbox';
 import { isWithinDateRange } from '@/lib/utils/analytics';
+import { exportClosingsCsv, exportTransactionsCsv } from '@/lib/utils/exportCsv';
 import { formatDateTimeId, formatRupiah } from '@/lib/utils/format';
+import { DownloadIcon } from '@/components/ui/Icons';
 import { EmptyView } from '@/components/ui/StateViews';
 
 interface AuditAndClosingTabsProps {
@@ -38,19 +42,30 @@ export function AuditAndClosingSection({
   return (
     <div className="space-y-8">
       <section>
-        <div className="pb-3">
-          <h2 className="text-[1.125rem] font-semibold tracking-tight text-[var(--text-primary)]">
-            Laporan Tutup Shift Buta (Blind Closing)
-          </h2>
-          <p className="mt-0.5 text-[0.8125rem] text-[var(--text-muted)]">
-            Perbandingan kas tunai tercatat sistem dengan setoran fisik kapster.
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
+          <div>
+            <h2 className="text-[1.125rem] font-semibold tracking-tight text-[var(--text-primary)]">
+              Rekap Tutup Shift (Setoran Buta)
+            </h2>
+            <p className="mt-0.5 text-[0.8125rem] text-[var(--text-muted)]">
+              Bandingin kas di sistem sama uang fisik yang disetor kapster.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={filteredClosings.length === 0}
+            onClick={() => exportClosingsCsv(snapshot, range, branchFilterId)}
+            className="inline-flex h-11 items-center gap-2 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-[0.8125rem] font-semibold text-[var(--text-primary)] hover:border-[var(--text-primary)] transition-colors disabled:opacity-40"
+          >
+            <DownloadIcon className="h-4 w-4" />
+            Export CSV
+          </button>
         </div>
 
         {filteredClosings.length === 0 ? (
           <EmptyView
-            title="Belum ada laporan tutup shift"
-            description="Laporan muncul setelah kapster mengisi form Tutup Shift Buta di Mode Kapster."
+            title="Belum ada setoran tutup shift"
+            description="Nanti muncul otomatis begitu kapster ngisi form Tutup Shift di HP atau tablet."
           />
         ) : (
           <div className="overflow-x-auto border-t border-[var(--border-subtle)]">
@@ -70,7 +85,7 @@ export function AuditAndClosingSection({
                 {filteredClosings.map((cls) => {
                   const varianceLabel =
                     cls.variance === 0
-                      ? 'Cocok (Rp 0)'
+                      ? 'Pas (Rp 0)'
                       : cls.variance < 0
                         ? `Kurang ${formatRupiah(Math.abs(cls.variance))}`
                         : `Lebih ${formatRupiah(cls.variance)}`;
@@ -119,14 +134,14 @@ export function AuditAndClosingSection({
             Log Audit ({filteredAudit.length})
           </h2>
           <p className="mt-0.5 text-[0.8125rem] text-[var(--text-muted)]">
-            Pembatalan tiket, walk-in manual, dan tutup shift.
+            Catatan tiket batal, walk-in manual, sama tutup shift.
           </p>
 
           <div className="mt-3">
             {filteredAudit.length === 0 ? (
               <EmptyView
-                title="Log audit bersih"
-                description="Belum ada pembatalan tiket atau kejadian khusus pada rentang waktu ini."
+                title="Log audit masih bersih"
+                description="Belum ada tiket dibatalin atau kejadian khusus di rentang waktu ini."
               />
             ) : (
               <ul className="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">
@@ -153,18 +168,31 @@ export function AuditAndClosingSection({
         </section>
 
         <section>
-          <h2 className="text-[1.125rem] font-semibold tracking-tight text-[var(--text-primary)]">
-            Riwayat Transaksi ({filteredTx.length})
-          </h2>
-          <p className="mt-0.5 text-[0.8125rem] text-[var(--text-muted)]">
-            Transaksi selesai terbaru beserta metode pembayaran.
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-[1.125rem] font-semibold tracking-tight text-[var(--text-primary)]">
+                Transaksi Masuk ({filteredTx.length})
+              </h2>
+              <p className="mt-0.5 text-[0.8125rem] text-[var(--text-muted)]">
+                Cukuran yang udah kelar bayar beserta metodenya.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={filteredTx.length === 0}
+              onClick={() => exportTransactionsCsv(snapshot, range, branchFilterId)}
+              className="inline-flex h-11 items-center gap-2 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-[0.8125rem] font-semibold text-[var(--text-primary)] hover:border-[var(--text-primary)] transition-colors disabled:opacity-40"
+            >
+              <DownloadIcon className="h-4 w-4" />
+              Export CSV
+            </button>
+          </div>
 
           <div className="mt-3">
             {filteredTx.length === 0 ? (
               <EmptyView
                 title="Belum ada transaksi"
-                description="Transaksi muncul otomatis setelah kapster menyelesaikan pembayaran."
+                description="Transaksi masuk otomatis begitu kapster nyelesain pembayaran."
               />
             ) : (
               <ul className="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)] tabular-nums">

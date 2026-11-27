@@ -7,7 +7,9 @@ import {
   computeBarberPerformance,
   computeBranchSummaries,
   detectAnomalies,
+  isWithinDateRange,
 } from '@/lib/utils/analytics';
+import { exportTransactionsCsv } from '@/lib/utils/exportCsv';
 import { OwnerHeader } from '@/components/layout/OwnerHeader';
 import { AnomalyBanner } from '@/components/owner/AnomalyBanner';
 import { BranchComparison } from '@/components/owner/BranchComparison';
@@ -15,7 +17,7 @@ import { BarberPerformanceTable } from '@/components/owner/BarberPerformanceTabl
 import { AuditAndClosingSection } from '@/components/owner/AuditAndClosingTabs';
 import { MasterDataManager } from '@/components/owner/MasterDataManager';
 import { ErrorView, LoadingView } from '@/components/ui/StateViews';
-import { RefreshIcon } from '@/components/ui/Icons';
+import { DownloadIcon, RefreshIcon } from '@/components/ui/Icons';
 
 type OwnerTab = 'overview' | 'audit' | 'master';
 
@@ -32,6 +34,19 @@ export function OwnerWorkspace() {
   const [branchFilterId, setBranchFilterId] = useState<string>('all');
   const [activeTab, setActiveTab] = useState<OwnerTab>('overview');
 
+  const effectiveBranchFilterId =
+    branchFilterId === 'all' || snapshot?.branches.some((b) => b.id === branchFilterId)
+      ? branchFilterId
+      : 'all';
+
+  const hasFilteredTransactions = Boolean(
+    snapshot?.transactions.some(
+      (tx) =>
+        (effectiveBranchFilterId === 'all' || tx.branchId === effectiveBranchFilterId) &&
+        isWithinDateRange(tx.createdAt, range),
+    ),
+  );
+
   return (
     <div className="min-h-dvh flex flex-col bg-[var(--bg-canvas)]">
       <OwnerHeader />
@@ -40,10 +55,10 @@ export function OwnerWorkspace() {
         <div className="flex flex-col gap-4 pb-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h1 className="font-display text-[2rem] sm:text-[2.25rem] font-extrabold leading-[1.05] text-[var(--text-primary)]">
-              MONITOR OWNER 3 CABANG
+              PANTAU CABANG
             </h1>
             <p className="mt-1.5 text-[0.9375rem] text-[var(--text-muted)]">
-              Pantau total pelanggan cukur, pemasukan Cash vs QRIS, antrian aktif, dan selisih tutup shift.
+              Cek siapa yang lagi rame, omzet Cash vs QRIS, sama setoran shift real-time.
             </p>
           </div>
 
@@ -70,19 +85,19 @@ export function OwnerWorkspace() {
               ))}
             </div>
 
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+            <div className="flex flex-wrap items-center gap-2">
               {snapshot ? (
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1 sm:flex-none">
                   <label htmlFor="owner-branch-filter" className="sr-only">
                     Filter cabang
                   </label>
                   <select
                     id="owner-branch-filter"
-                    value={branchFilterId}
+                    value={effectiveBranchFilterId}
                     onChange={(e) => setBranchFilterId(e.target.value)}
                     className="h-11 w-full rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[0.8125rem] font-semibold text-[var(--text-primary)]"
                   >
-                    <option value="all">Semua 3 Cabang</option>
+                    <option value="all">Semua Cabang ({snapshot.branches.length})</option>
                     {snapshot.branches.map((b) => (
                       <option key={b.id} value={b.id}>
                         {b.name}
@@ -94,11 +109,23 @@ export function OwnerWorkspace() {
 
               <button
                 type="button"
+                disabled={!hasFilteredTransactions}
+                onClick={() => {
+                  if (snapshot) exportTransactionsCsv(snapshot, range, effectiveBranchFilterId);
+                }}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-[0.8125rem] font-semibold text-[var(--text-primary)] hover:border-[var(--text-primary)] transition-colors disabled:opacity-40"
+              >
+                <DownloadIcon className="h-4 w-4" />
+                Export CSV
+              </button>
+
+              <button
+                type="button"
                 onClick={() => void refresh()}
                 className="inline-flex h-11 items-center justify-center gap-2 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-[0.8125rem] font-semibold text-[var(--text-primary)] hover:border-[var(--text-primary)] transition-colors"
               >
                 <RefreshIcon className="h-4 w-4" />
-                Muat Ulang
+                Refresh
               </button>
             </div>
           </div>
@@ -110,9 +137,9 @@ export function OwnerWorkspace() {
           aria-label="Tampilan monitor owner"
         >
           {[
-            { key: 'overview' as const, label: 'Ringkasan & Performa' },
-            { key: 'audit' as const, label: 'Tutup Shift & Audit' },
-            { key: 'master' as const, label: 'Kelola Cabang & Harga' },
+            { key: 'overview' as const, label: 'Ringkasan' },
+            { key: 'audit' as const, label: 'Setoran & Audit' },
+            { key: 'master' as const, label: 'Atur Cabang & Harga' },
           ].map((tab) => (
             <button
               key={tab.key}
@@ -132,9 +159,9 @@ export function OwnerWorkspace() {
         </div>
 
         {loading ? (
-          <LoadingView label="Menghitung pemasukan dan antrian 3 cabang..." />
+          <LoadingView label="Lagi ngitung omzet & antrian cabang..." />
         ) : error || !snapshot ? (
-          <ErrorView message={error ?? 'Gagal memuat dashboard.'} onRetry={refresh} />
+          <ErrorView message={error ?? 'Gagal narik data dashboard.'} onRetry={refresh} />
         ) : (
           <div className="space-y-6">
             <AnomalyBanner alerts={detectAnomalies(snapshot)} />
@@ -143,10 +170,10 @@ export function OwnerWorkspace() {
               <>
                 <BranchComparison
                   summaries={computeBranchSummaries(snapshot, range)}
-                  selectedBranchId={branchFilterId}
+                  selectedBranchId={effectiveBranchFilterId}
                 />
                 <BarberPerformanceTable
-                  rows={computeBarberPerformance(snapshot, range, branchFilterId)}
+                  rows={computeBarberPerformance(snapshot, range, effectiveBranchFilterId)}
                 />
               </>
             ) : null}
@@ -155,7 +182,7 @@ export function OwnerWorkspace() {
               <AuditAndClosingSection
                 snapshot={snapshot}
                 range={range}
-                branchFilterId={branchFilterId}
+                branchFilterId={effectiveBranchFilterId}
               />
             ) : null}
 

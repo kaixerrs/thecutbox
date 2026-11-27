@@ -11,19 +11,19 @@ import {
 } from '@/lib/auth/ownerPasswordStore';
 
 const loginSchema = z.object({
-  password: z.string().trim().min(4, 'Masukkan password atau PIN minimal 4 karakter.').max(64).optional(),
-  pin: z.string().trim().min(4, 'Masukkan password atau PIN minimal 4 karakter.').max(64).optional(),
+  password: z.string().trim().min(4, 'Masukin password atau PIN minimal 4 karakter ya.').max(64).optional(),
+  pin: z.string().trim().min(4, 'Masukin password atau PIN minimal 4 karakter ya.').max(64).optional(),
   verifyOnly: z.boolean().optional(),
 });
 
 const changePasswordSchema = z
   .object({
-    currentPassword: z.string().trim().min(1, 'Masukkan password saat ini.').max(64),
-    newPassword: z.string().trim().min(4, 'Password baru minimal 4 karakter.').max(64),
-    confirmPassword: z.string().trim().min(4, 'Konfirmasi password wajib diisi.').max(64),
+    currentPassword: z.string().trim().min(1, 'Masukin password yang sekarang dulu.').max(64),
+    newPassword: z.string().trim().min(4, 'Password baru minimal 4 karakter ya.').max(64),
+    confirmPassword: z.string().trim().min(4, 'Ulangi password barunya dulu.').max(64),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
-    message: 'Konfirmasi password baru tidak cocok.',
+    message: 'Password barunya nggak sama, coba cek lagi.',
     path: ['confirmPassword'],
   });
 
@@ -51,21 +51,21 @@ export async function POST(request: NextRequest) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: 'Format permintaan tidak valid.' }, { status: 400 });
+    return NextResponse.json({ error: 'Format datanya nggak valid.' }, { status: 400 });
   }
 
   const parsed = loginSchema.safeParse(body);
   const candidate = parsed.success ? (parsed.data.password ?? parsed.data.pin ?? '') : '';
   if (!parsed.success || !candidate) {
     return NextResponse.json(
-      { error: parsed.success ? 'Masukkan password atau PIN Owner.' : parsed.error.issues[0]?.message ?? 'Isian tidak valid.' },
+      { error: parsed.success ? 'Masukin password atau PIN Owner dulu.' : parsed.error.issues[0]?.message ?? 'Isiannya belum pas.' },
       { status: 400 },
     );
   }
 
   const valid = await verifyCurrentOwnerPassword(candidate);
   if (!valid) {
-    return NextResponse.json({ error: 'Password atau PIN Owner salah.' }, { status: 401 });
+    return NextResponse.json({ error: 'Password atau PIN salah.' }, { status: 401 });
   }
 
   if (parsed.data.verifyOnly) {
@@ -82,27 +82,27 @@ export async function PUT(request: NextRequest) {
   const token = request.cookies.get(OWNER_COOKIE_NAME)?.value;
   const authenticated = await verifyOwnerSessionToken(token);
   if (!authenticated) {
-    return NextResponse.json({ error: 'Sesi Owner berakhir. Silakan login ulang.' }, { status: 401 });
+    return NextResponse.json({ error: 'Sesi login udah habis, masuk lagi ya.' }, { status: 401 });
   }
 
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: 'Format permintaan tidak valid.' }, { status: 400 });
+    return NextResponse.json({ error: 'Format datanya nggak valid.' }, { status: 400 });
   }
 
   const parsed = changePasswordSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: parsed.error.issues[0]?.message ?? 'Periksa isian password.' },
+      { error: parsed.error.issues[0]?.message ?? 'Cek lagi isian passwordnya.' },
       { status: 400 },
     );
   }
 
   const validCurrent = await verifyCurrentOwnerPassword(parsed.data.currentPassword);
   if (!validCurrent) {
-    return NextResponse.json({ error: 'Password saat ini salah.' }, { status: 401 });
+    return NextResponse.json({ error: 'Password sekarang salah.' }, { status: 401 });
   }
 
   try {

@@ -37,14 +37,14 @@ export function BarberQueueList({
           className="inline-flex h-11 items-center gap-2 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-[0.9375rem] font-semibold text-[var(--text-primary)] hover:border-[var(--text-primary)] transition-colors"
         >
           <ScissorsIcon className="h-4 w-4" />
-          {busyTicketId === 'walkin' ? 'Menyiapkan...' : 'Catat Pelanggan Walk-in'}
+          {busyTicketId === 'walkin' ? 'Bentar...' : 'Tambah Walk-in'}
         </button>
       </div>
 
       {activeQueue.length === 0 ? (
         <EmptyView
-          title="Belum ada antrian aktif"
-          description="Pelanggan baru akan muncul di sini setelah mengambil tiket di Tablet Kiosk, atau gunakan tombol Catat Pelanggan Walk-in."
+          title="Lagi sepi, belum ada yang ngantri"
+          description="Tiket baru dari Kiosk bakal langsung nongol di sini, atau klik Tambah Walk-in kalau pelanggan langsung dateng."
         />
       ) : (
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -84,7 +84,7 @@ export function BarberQueueList({
                       isWorking ? 'text-[var(--status-success)]' : 'text-[var(--status-warning)]'
                     }`}
                   >
-                    {isWorking ? 'Dicukur' : 'Menunggu'}
+                    {isWorking ? 'Lagi Dicukur' : 'Ngantri'}
                   </span>
                 </div>
 
@@ -96,7 +96,7 @@ export function BarberQueueList({
                       onClick={() => onStartTicket(ticket.id)}
                       className="h-11 flex-1 rounded border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-[0.8125rem] sm:text-[0.9375rem] font-semibold text-[var(--text-primary)] hover:border-[var(--text-primary)] transition-colors whitespace-nowrap"
                     >
-                      Mulai Cukur
+                      Gas Cukur
                     </button>
                   ) : null}
                   <button
@@ -111,7 +111,7 @@ export function BarberQueueList({
                     onClick={() => onCancelTicket(ticket)}
                     className="h-11 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-[0.8125rem] font-semibold text-[var(--status-danger)] hover:border-[var(--status-danger)] transition-colors"
                   >
-                    Batalkan
+                    Batalin
                   </button>
                 </div>
               </li>

@@ -99,44 +99,50 @@ function CheckoutForm({
     <form onSubmit={handleSubmit} className="space-y-5">
       <div>
         <div className="mb-2 text-[0.9375rem] font-semibold text-[var(--text-primary)]">
-          Pilih Layanan Cukur
+          Pilih Layanan
         </div>
-        <div className="grid grid-cols-2 gap-2.5">
-          {activeServices.map((srv) => {
-            const checked = selectedIds.includes(srv.id);
-            const price = getEffectiveServicePrice(srv, branchId, branchPrices);
-            return (
-              <label
-                key={srv.id}
-                className={`min-w-0 flex min-h-[64px] flex-col justify-between gap-1.5 rounded border p-3 transition-colors ${
-                  checked
-                    ? 'border-[var(--accent-crimson)] bg-[var(--accent-crimson)]/15'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]'
-                }`}
-              >
-                <div className="flex items-start gap-2 min-w-0">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => toggleService(srv.id)}
-                    className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--accent-crimson)]"
-                  />
-                  <span className="text-[0.8125rem] sm:text-[0.9375rem] font-medium leading-snug text-[var(--text-primary)]">
-                    {srv.name}
+        {activeServices.length === 0 ? (
+          <div className="rounded border border-[var(--status-warning)]/40 bg-[var(--status-warning)]/10 px-4 py-3 text-[0.875rem] text-[var(--status-warning)]">
+            Belum ada layanan aktif. Minta Owner tambah layanan dulu di halaman Pengaturan.
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-2.5">
+            {activeServices.map((srv) => {
+              const checked = selectedIds.includes(srv.id);
+              const price = getEffectiveServicePrice(srv, branchId, branchPrices);
+              return (
+                <label
+                  key={srv.id}
+                  className={`min-w-0 flex min-h-[64px] flex-col justify-between gap-1.5 rounded border p-3 transition-colors ${
+                    checked
+                      ? 'border-[var(--accent-crimson)] bg-[var(--accent-crimson)]/15'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]'
+                  }`}
+                >
+                  <div className="flex items-start gap-2 min-w-0">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleService(srv.id)}
+                      className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--accent-crimson)]"
+                    />
+                    <span className="text-[0.8125rem] sm:text-[0.9375rem] font-medium leading-snug text-[var(--text-primary)]">
+                      {srv.name}
+                    </span>
+                  </div>
+                  <span className="pl-7 text-[0.8125rem] font-semibold text-[var(--text-primary)] tabular-nums">
+                    {formatRupiah(price)}
                   </span>
-                </div>
-                <span className="pl-7 text-[0.8125rem] font-semibold text-[var(--text-primary)] tabular-nums">
-                  {formatRupiah(price)}
-                </span>
-              </label>
-            );
-          })}
-        </div>
+                </label>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       <div>
         <div className="mb-2 text-[0.9375rem] font-semibold text-[var(--text-primary)]">
-          Metode Pembayaran
+          Bayar Pake Apa?
         </div>
         <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Metode pembayaran">
           <button
@@ -192,7 +198,7 @@ function CheckoutForm({
 
       <div className="flex items-center justify-between rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3 tabular-nums">
         <span className="text-[0.9375rem] font-semibold text-[var(--text-muted)]">
-          Total Tagihan
+          Total Bayar
         </span>
         <span className="font-display text-[1.75rem] font-extrabold text-[var(--text-primary)]">
           {formatRupiah(totalAmount)}
@@ -215,11 +221,11 @@ function CheckoutForm({
         </button>
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || activeServices.length === 0}
           className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded bg-[var(--accent-crimson)] px-4 py-2.5 font-bold text-white hover:bg-[var(--accent-crimson-hover)] disabled:opacity-60 transition-colors"
         >
           <CheckIcon className="h-5 w-5" />
-          {submitting ? 'Menyimpan...' : 'Simpan & Cetak Struk'}
+          {submitting ? 'Nyimpen...' : 'Simpan & Cetak'}
         </button>
       </div>
     </form>

@@ -25,10 +25,10 @@ export function WorkspaceHub() {
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
         <div className="border-b border-[var(--border-subtle)] pb-6">
           <h1 className="font-display text-[2rem] sm:text-[2.25rem] font-extrabold leading-[1.05] text-[var(--text-primary)]">
-            PILIH PORTAL THE CUTBOX
+            PILIH MAU MASUK MANA
           </h1>
           <p className="mt-2 max-w-[65ch] text-[0.9375rem] text-[var(--text-muted)]">
-            Akses tablet toko dan monitor Owner dipisah agar perangkat cabang tetap fokus melayani pelanggan.
+            Tablet toko sama dashboard Owner udah dipisah biar kasir tetap fokus dan data omzet aman.
           </p>
         </div>
 
@@ -36,7 +36,7 @@ export function WorkspaceHub() {
           {loading ? (
             <LoadingView />
           ) : error || !snapshot ? (
-            <ErrorView message={error ?? 'Data cabang belum tersedia.'} onRetry={refresh} />
+            <ErrorView message={error ?? 'Data cabang belum kebaca.'} onRetry={refresh} />
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <section className="flex flex-col justify-between rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
@@ -44,11 +44,11 @@ export function WorkspaceHub() {
                   <div className="flex items-center gap-2.5">
                     <PrinterIcon className="h-5 w-5 text-[var(--text-primary)]" />
                     <h2 className="text-[1.125rem] font-semibold tracking-tight text-[var(--text-primary)]">
-                      Portal Cabang (Antrian &amp; Kapster)
+                      Portal Cabang (Tablet &amp; Kapster)
                     </h2>
                   </div>
                   <p className="mt-2 text-[0.9375rem] text-[var(--text-muted)]">
-                    Dibuka di tablet meja depan tiap cabang untuk cetak nomor antrian pelanggan dan kasir kapster.
+                    Buka di tablet meja depan tiap cabang buat cetak nomor antrian sama kasir kapster.
                   </p>
 
                   <div className="mt-5 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
@@ -94,7 +94,7 @@ export function WorkspaceHub() {
                     </h2>
                   </div>
                   <p className="mt-2 text-[0.9375rem] text-[var(--text-muted)]">
-                    Khusus Owner untuk memantau omzet Cash vs QRIS 3 cabang, performa kapster, laporan tutup shift, dan harga layanan.
+                    Khusus bos buat mantau omzet Cash vs QRIS 3 cabang, performa tim, setoran tutup shift, sama atur harga.
                   </p>
 
                   <div className="mt-6">
@@ -103,7 +103,7 @@ export function WorkspaceHub() {
                       className="inline-flex h-12 w-full items-center justify-center gap-2 rounded bg-[var(--accent-crimson)] px-5 text-[0.9375rem] font-semibold text-white hover:bg-[var(--accent-crimson-hover)] transition-colors"
                     >
                       <LockIcon className="h-4 w-4" />
-                      Masuk Portal Owner
+                      Gas Masuk Owner
                     </Link>
                   </div>
                 </div>

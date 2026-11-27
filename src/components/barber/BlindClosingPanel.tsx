@@ -72,19 +72,18 @@ export function BlindClosingPanel({
   return (
     <section className="max-w-xl rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
       <h2 className="text-[1.125rem] font-semibold tracking-tight text-[var(--text-primary)]">
-        Tutup Shift Buta ({branchName})
+        Tutup Shift ({branchName})
       </h2>
       <p className="mt-1.5 text-[0.9375rem] text-[var(--text-muted)]">
-        Hitung uang tunai fisik di laci lalu masukkan angkanya di bawah. Sistem tidak menampilkan
-        ekspektasi kas di layar ini; Owner langsung menerima perbandingan selisihnya.
+        Hitung cash fisik di laci terus input di bawah ya. Angka sistem sengaja nggak ditampilin biar fair, nanti Owner langsung cek selisihnya.
       </p>
 
       {submittedAt ? (
         <div className="mt-4 flex items-start gap-3 rounded border border-[var(--status-success)]/50 bg-[var(--bg-elevated)] p-4 text-[var(--status-success)]">
           <CheckIcon className="h-5 w-5 shrink-0 mt-0.5" />
           <div className="text-[0.9375rem] text-[var(--text-primary)]">
-            Laporan tutup shift atas nama <strong>{barberName}</strong> terkirim pada pukul{' '}
-            {submittedAt} WIB dan sudah masuk ke Dashboard Owner.
+            Setoran shift atas nama <strong>{barberName}</strong> udah masuk ke Owner jam{' '}
+            {submittedAt} WIB. Thanks!
           </div>
         </div>
       ) : null}
@@ -95,7 +94,7 @@ export function BlindClosingPanel({
             htmlFor="closing-cash-input"
             className="block text-[0.8125rem] font-semibold text-[var(--text-muted)]"
           >
-            Total Uang Tunai (Cash) Fisik di Laci (Rp)
+            Total Cash Fisik di Laci (Rp)
           </label>
           <input
             id="closing-cash-input"
@@ -115,7 +114,7 @@ export function BlindClosingPanel({
             htmlFor="closing-qris-input"
             className="block text-[0.8125rem] font-semibold text-[var(--text-muted)]"
           >
-            Total QRIS Menurut Catatan / Mutasi Shift (Rp)
+            Total QRIS Versi Catatan Shift (Rp)
           </label>
           <input
             id="closing-qris-input"
@@ -142,7 +141,7 @@ export function BlindClosingPanel({
             maxLength={240}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Contoh: Uang pas, tidak ada kembalian kurang."
+            placeholder="Contoh: Uang pas, aman semua."
             className="mt-1.5 w-full rounded border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2.5 text-[0.9375rem] text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
           />
         </div>
@@ -158,7 +157,7 @@ export function BlindClosingPanel({
           disabled={submitting}
           className="inline-flex h-12 w-full items-center justify-center rounded bg-[var(--accent-crimson)] px-5 text-[0.9375rem] font-semibold text-white hover:bg-[var(--accent-crimson-hover)] disabled:opacity-60 transition-colors"
         >
-          {submitting ? 'Mengirim Laporan...' : 'Kirim Laporan Tutup Shift'}
+          {submitting ? 'Lagi ngirim...' : 'Kirim Setoran Shift'}
         </button>
       </form>
     </section>

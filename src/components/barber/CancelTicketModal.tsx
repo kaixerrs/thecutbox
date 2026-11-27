@@ -6,10 +6,10 @@ import { cancelTicketSchema } from '@/types/schemas';
 import { Modal } from '@/components/ui/Modal';
 
 const CANCEL_REASONS = [
-  'Pelanggan pergi karena antri lama',
-  'Pelanggan tidak merespons saat dipanggil',
-  'Salah tekan di Kiosk',
-  'Lainnya',
+  'Pelanggan cabut kelamaan nunggu',
+  'Dipanggil nggak nyaut',
+  'Kepencet di Kiosk',
+  'Alasan lain',
 ];
 
 interface CancelTicketModalProps {
@@ -65,7 +65,7 @@ function CancelTicketForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <p className="text-[0.875rem] text-[var(--text-muted)]">
-        Tiket yang dibatalkan tidak dihapus dari sistem dan akan tercatat di log audit Owner.
+        Tiket yang dibatalin nggak kehapus ya, tetep kecatet di log Owner.
       </p>
 
       <div>
@@ -73,7 +73,7 @@ function CancelTicketForm({
           htmlFor="cancel-reason-select"
           className="block text-[0.875rem] font-semibold text-[var(--text-primary)]"
         >
-          Alasan Pembatalan
+          Kenapa Dibatalin?
         </label>
         <select
           id="cancel-reason-select"
@@ -126,7 +126,7 @@ function CancelTicketForm({
           disabled={submitting}
           className="min-h-[46px] flex-1 rounded bg-[var(--accent-crimson)] px-4 py-2 font-bold text-white hover:bg-[var(--accent-crimson-hover)] disabled:opacity-60 transition-colors"
         >
-          {submitting ? 'Memproses...' : 'Konfirmasi Batal'}
+          {submitting ? 'Lagi proses...' : 'Gas Batalin'}
         </button>
       </div>
     </form>

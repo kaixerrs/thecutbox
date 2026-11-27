@@ -2,13 +2,16 @@
 
 import { useState } from 'react';
 import type { Barber, Branch } from '@/types/cutbox';
-import { createBarberSchema } from '@/types/schemas';
+import { createBarberSchema, updateBarberSchema } from '@/types/schemas';
+import { BarberListItem } from '@/components/owner/BarberListItem';
 
 interface BarberMasterPanelProps {
   branches: Branch[];
   barbers: Barber[];
   onCreateBarber: (input: { branchId: string; name: string; pinCode: string }) => Promise<void>;
+  onUpdateBarber: (input: { id: string; branchId: string; name: string; pinCode: string }) => Promise<void>;
   onToggleBarber: (barberId: string, isActive: boolean) => Promise<void>;
+  onDeleteBarber: (barberId: string) => Promise<void>;
   onFeedback: (type: 'ok' | 'err', text: string) => void;
 }
 
@@ -16,34 +19,108 @@ export function BarberMasterPanel({
   branches,
   barbers,
   onCreateBarber,
+  onUpdateBarber,
   onToggleBarber,
+  onDeleteBarber,
   onFeedback,
 }: BarberMasterPanelProps) {
   const [branchId, setBranchId] = useState(branches[0]?.id ?? '');
   const [name, setName] = useState('');
   const [pinCode, setPinCode] = useState('');
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const activeBranchId = branches.some((b) => b.id === branchId)
+    ? branchId
+    : (branches[0]?.id ?? '');
+
+  const handleToggle = async (barberId: string, nextActive: boolean) => {
+    setBusyId(barberId);
+    try {
+      await onToggleBarber(barberId, nextActive);
+    } catch (err) {
+      onFeedback('err', err instanceof Error ? err.message : 'Gagal update status kapster.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleConfirmDelete = async (barber: Barber) => {
+    setBusyId(barber.id);
+    try {
+      await onDeleteBarber(barber.id);
+      setConfirmDeleteId(null);
+      onFeedback('ok', `Kapster ${barber.name} udah dihapus.`);
+    } catch (err) {
+      setConfirmDeleteId(null);
+      onFeedback('err', err instanceof Error ? err.message : 'Gagal hapus kapster.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleSaveEdit = async (input: {
+    id: string;
+    branchId: string;
+    name: string;
+    pinCode: string;
+  }): Promise<boolean> => {
+    const parsed = updateBarberSchema.safeParse(input);
+    if (!parsed.success) {
+      onFeedback('err', parsed.error.issues[0]?.message ?? 'Cek lagi data kapsternya.');
+      return false;
+    }
+    const duplicate = barbers.some(
+      (b) =>
+        b.id !== parsed.data.id &&
+        b.branchId === parsed.data.branchId &&
+        b.pinCode === parsed.data.pinCode,
+    );
+    if (duplicate) {
+      onFeedback('err', 'PIN ini udah dipake kapster lain di cabang yang sama. Pakai 4 angka lain ya.');
+      return false;
+    }
+    setBusyId(input.id);
+    try {
+      await onUpdateBarber(parsed.data);
+      onFeedback('ok', `Data kapster ${parsed.data.name} udah diupdate.`);
+      return true;
+    } catch (err) {
+      onFeedback('err', err instanceof Error ? err.message : 'Gagal update data kapster.');
+      return false;
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const parsed = createBarberSchema.safeParse({ branchId, name, pinCode });
+    const parsed = createBarberSchema.safeParse({ branchId: activeBranchId, name, pinCode });
     if (!parsed.success) {
-      onFeedback('err', parsed.error.issues[0]?.message ?? 'Periksa data kapster.');
+      onFeedback('err', parsed.error.issues[0]?.message ?? 'Cek lagi data kapsternya.');
+      return;
+    }
+    const duplicate = barbers.some(
+      (b) => b.branchId === parsed.data.branchId && b.pinCode === parsed.data.pinCode,
+    );
+    if (duplicate) {
+      onFeedback('err', 'PIN ini udah dipake kapster lain di cabang yang sama. Pakai 4 angka lain ya.');
       return;
     }
     try {
       await onCreateBarber(parsed.data);
       setName('');
       setPinCode('');
-      onFeedback('ok', 'Kapster baru ditambahkan.');
+      onFeedback('ok', 'Kapster baru udah masuk.');
     } catch (err) {
-      onFeedback('err', err instanceof Error ? err.message : 'Gagal menambah kapster.');
+      onFeedback('err', err instanceof Error ? err.message : 'Gagal nambah kapster.');
     }
   };
 
   return (
     <section>
       <h2 className="text-[1.125rem] font-semibold tracking-tight text-[var(--text-primary)]">
-        Kelola Kapster &amp; PIN
+        Tim Kapster &amp; PIN
       </h2>
 
       <form onSubmit={handleSubmit} className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -56,7 +133,7 @@ export function BarberMasterPanel({
           </label>
           <select
             id="new-barber-branch"
-            value={branchId}
+            value={activeBranchId}
             onChange={(e) => setBranchId(e.target.value)}
             className="mt-1 h-11 w-full rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[0.9375rem]"
           >
@@ -114,32 +191,26 @@ export function BarberMasterPanel({
       </form>
 
       <ul className="mt-5 divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">
-        {barbers.map((barber) => {
-          const branch = branches.find((b) => b.id === barber.branchId);
-          return (
-            <li key={barber.id} className="flex items-center justify-between gap-3 py-3">
-              <div>
-                <div className="text-[0.9375rem] font-semibold text-[var(--text-primary)]">
-                  {barber.name}
-                </div>
-                <div className="text-[0.8125rem] text-[var(--text-muted)] tabular-nums">
-                  {branch?.name ?? '-'} | PIN {barber.pinCode}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => void onToggleBarber(barber.id, !barber.isActive)}
-                className={`h-11 rounded border px-3.5 text-[0.8125rem] font-semibold transition-colors ${
-                  barber.isActive
-                    ? 'border-[var(--status-success)]/50 text-[var(--status-success)]'
-                    : 'border-[var(--border-strong)] text-[var(--text-muted)]'
-                }`}
-              >
-                {barber.isActive ? 'Aktif' : 'Nonaktif'}
-              </button>
-            </li>
-          );
-        })}
+        {barbers.length === 0 ? (
+          <li className="py-4 text-[0.875rem] text-[var(--text-muted)]">
+            Belum ada kapster. Tambah dulu dari form di atas.
+          </li>
+        ) : (
+          barbers.map((barber) => (
+            <BarberListItem
+              key={barber.id}
+              barber={barber}
+              branches={branches}
+              isConfirmingDelete={confirmDeleteId === barber.id}
+              isBusy={busyId === barber.id}
+              onToggle={() => void handleToggle(barber.id, !barber.isActive)}
+              onStartDelete={() => setConfirmDeleteId(barber.id)}
+              onCancelDelete={() => setConfirmDeleteId(null)}
+              onConfirmDelete={() => void handleConfirmDelete(barber)}
+              onSaveEdit={handleSaveEdit}
+            />
+          ))
+        )}
       </ul>
     </section>
   );

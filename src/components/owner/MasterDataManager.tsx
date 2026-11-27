@@ -37,8 +37,16 @@ export function MasterDataManager({ snapshot, repo, onRefresh }: MasterDataManag
 
       <BranchPrinterSettings
         branches={snapshot.branches}
+        onCreateBranch={async (branch) => {
+          await repo.createBranch(branch);
+          await onRefresh();
+        }}
         onSaveBranch={async (branch) => {
           await repo.updateBranch(branch);
+          await onRefresh();
+        }}
+        onDeleteBranch={async (branchId) => {
+          await repo.deleteBranch(branchId);
           await onRefresh();
         }}
         onFeedback={handleFeedback}
@@ -52,8 +60,16 @@ export function MasterDataManager({ snapshot, repo, onRefresh }: MasterDataManag
             await repo.createBarber(input);
             await onRefresh();
           }}
+          onUpdateBarber={async (input) => {
+            await repo.updateBarber(input);
+            await onRefresh();
+          }}
           onToggleBarber={async (barberId, isActive) => {
             await repo.toggleBarberActive(barberId, isActive);
+            await onRefresh();
+          }}
+          onDeleteBarber={async (barberId) => {
+            await repo.deleteBarber(barberId);
             await onRefresh();
           }}
           onFeedback={handleFeedback}
@@ -67,8 +83,16 @@ export function MasterDataManager({ snapshot, repo, onRefresh }: MasterDataManag
             await repo.upsertService(input);
             await onRefresh();
           }}
+          onUpdateService={async (input) => {
+            await repo.upsertService(input);
+            await onRefresh();
+          }}
           onToggleService={async (serviceId, isActive) => {
             await repo.toggleServiceActive(serviceId, isActive);
+            await onRefresh();
+          }}
+          onDeleteService={async (serviceId) => {
+            await repo.deleteService(serviceId);
             await onRefresh();
           }}
           onSetOverride={async (branchId, serviceId, price) => {

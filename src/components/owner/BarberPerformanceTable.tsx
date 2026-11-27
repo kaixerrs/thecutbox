@@ -6,8 +6,8 @@ export function BarberPerformanceTable({ rows }: { rows: BarberPerformance[] }) 
   if (rows.length === 0) {
     return (
       <EmptyView
-        title="Belum ada kapster terdaftar"
-        description="Tambahkan kapster di tab Pengaturan untuk mulai memantau performa."
+        title="Belum ada tim kapster"
+        description="Tambahin kapster dulu di tab Atur Cabang & Harga biar performanya keliatan."
       />
     );
   }
@@ -16,10 +16,10 @@ export function BarberPerformanceTable({ rows }: { rows: BarberPerformance[] }) 
     <section className="pt-2">
       <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3">
         <h2 className="text-[1.125rem] font-semibold tracking-tight text-[var(--text-primary)]">
-          Performa per Kapster
+          Performa Tim Kapster
         </h2>
         <span className="text-[0.8125rem] text-[var(--text-muted)]">
-          Kepala selesai, Cash vs QRIS, dan pembatalan
+          Siapa paling gacor, Cash vs QRIS, plus jumlah batal
         </span>
       </div>
 

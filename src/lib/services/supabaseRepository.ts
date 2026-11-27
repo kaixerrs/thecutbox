@@ -143,7 +143,7 @@ export class SupabaseCutboxRepository implements CutboxRepository {
       db.from('barbers').select('*').order('name'),
       db.from('services').select('*').order('sort_order'),
       db.from('branch_service_prices').select('*'),
-      db.from('queue_tickets').select('*').order('created_at', { ascending: true }).limit(500),
+      db.from('queue_tickets').select('*').order('created_at', { ascending: false }).limit(500),
       db.from('transactions').select('*').order('created_at', { ascending: false }).limit(500),
       db.from('shift_closings').select('*').order('created_at', { ascending: false }).limit(100),
       db.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(200),
@@ -176,7 +176,7 @@ export class SupabaseCutboxRepository implements CutboxRepository {
       barbers: (barRes.data ?? []).map(mapBarber),
       services: (srvRes.data ?? []).map(mapService),
       branchPrices: (bpRes.data ?? []).map(mapBranchPrice),
-      tickets: (tktRes.data ?? []).map(mapTicket),
+      tickets: [...(tktRes.data ?? [])].reverse().map(mapTicket),
       transactions: (txRes.data ?? []).map(mapTransaction),
       shiftClosings: (clsRes.data ?? []).map(mapClosing),
       auditLogs: (audRes.data ?? []).map(mapAudit),
@@ -216,9 +216,11 @@ export class SupabaseCutboxRepository implements CutboxRepository {
         started_at: new Date().toISOString(),
       })
       .eq('id', ticketId)
+      .eq('status', 'waiting')
       .select()
-      .single();
-    if (error || !data) throw new Error(error?.message ?? 'Gagal memulai cukuran.');
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!data) throw new Error('Antrian ini udah mulai dikerjain atau dibatalin.');
     return mapTicket(data);
   }
 
@@ -249,6 +251,20 @@ export class SupabaseCutboxRepository implements CutboxRepository {
     const totalAmount = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
     const now = new Date().toISOString();
 
+    const { data: tktData, error: tktError } = await db
+      .from('queue_tickets')
+      .update({
+        status: 'completed',
+        assigned_barber_id: input.barberId,
+        completed_at: now,
+      })
+      .eq('id', input.ticketId)
+      .in('status', ['waiting', 'in_progress'])
+      .select()
+      .maybeSingle();
+    if (tktError) throw new Error(tktError.message);
+    if (!tktData) throw new Error('Tiket ini udah selesai atau dibatalin.');
+
     const { data: txData, error: txError } = await db
       .from('transactions')
       .insert({
@@ -262,19 +278,13 @@ export class SupabaseCutboxRepository implements CutboxRepository {
       })
       .select()
       .single();
-    if (txError || !txData) throw new Error(txError?.message ?? 'Gagal menyimpan pembayaran.');
-
-    const { data: tktData, error: tktError } = await db
-      .from('queue_tickets')
-      .update({
-        status: 'completed',
-        assigned_barber_id: input.barberId,
-        completed_at: now,
-      })
-      .eq('id', input.ticketId)
-      .select()
-      .single();
-    if (tktError || !tktData) throw new Error(tktError?.message ?? 'Gagal update status tiket.');
+    if (txError || !txData) {
+      await db
+        .from('queue_tickets')
+        .update({ status: 'in_progress', completed_at: null })
+        .eq('id', input.ticketId);
+      throw new Error(txError?.message ?? 'Gagal menyimpan pembayaran.');
+    }
 
     return { ticket: mapTicket(tktData), transaction: mapTransaction(txData) };
   }
@@ -290,9 +300,11 @@ export class SupabaseCutboxRepository implements CutboxRepository {
         completed_at: new Date().toISOString(),
       })
       .eq('id', input.ticketId)
+      .in('status', ['waiting', 'in_progress'])
       .select()
-      .single();
-    if (error || !data) throw new Error(error?.message ?? 'Gagal membatalkan tiket.');
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!data) throw new Error('Tiket ini udah selesai atau udah dibatalin.');
 
     const ticket = mapTicket(data);
     await db.from('audit_logs').insert({
@@ -311,7 +323,8 @@ export class SupabaseCutboxRepository implements CutboxRepository {
     const { data: txRows, error: txErr } = await db
       .from('transactions')
       .select('payment_method, total_amount, created_at')
-      .eq('branch_id', input.branchId);
+      .eq('branch_id', input.branchId)
+      .gte('created_at', `${today}T00:00:00+07:00`);
     if (txErr) throw new Error(txErr.message);
 
     const todayTx = (txRows ?? []).filter(
@@ -354,6 +367,35 @@ export class SupabaseCutboxRepository implements CutboxRepository {
     return closing;
   }
 
+  async createBranch(
+    input: Pick<
+      Branch,
+      'code' | 'name' | 'address' | 'phone' | 'printerMode' | 'printerWidth' | 'receiptFooter'
+    >,
+  ): Promise<Branch> {
+    const db = requireClient();
+    const { data, error } = await db
+      .from('branches')
+      .insert({
+        code: input.code.trim().toUpperCase(),
+        name: input.name.trim(),
+        address: input.address.trim(),
+        phone: input.phone.trim(),
+        printer_mode: input.printerMode,
+        printer_width: input.printerWidth,
+        receipt_footer: input.receiptFooter.trim(),
+      })
+      .select()
+      .single();
+    if (error || !data) {
+      if (error?.code === '23505') {
+        throw new Error('Kode cabang udah dipake cabang lain, pakai kode lain ya.');
+      }
+      throw new Error(error?.message ?? 'Gagal nambah cabang.');
+    }
+    return mapBranch(data);
+  }
+
   async updateBranch(
     branch: Pick<
       Branch,
@@ -375,8 +417,50 @@ export class SupabaseCutboxRepository implements CutboxRepository {
     if (error) throw new Error(error.message);
   }
 
+  async deleteBranch(branchId: string): Promise<void> {
+    const db = requireClient();
+    const { count: branchCount, error: countErr } = await db
+      .from('branches')
+      .select('*', { count: 'exact', head: true });
+    if (countErr) throw new Error(countErr.message);
+    if ((branchCount ?? 0) <= 1) {
+      throw new Error('Minimal harus ada 1 cabang aktif.');
+    }
+
+    const [{ count: txCount }, { count: closingCount }] = await Promise.all([
+      db.from('transactions').select('*', { count: 'exact', head: true }).eq('branch_id', branchId),
+      db.from('shift_closings').select('*', { count: 'exact', head: true }).eq('branch_id', branchId),
+    ]);
+    if ((txCount ?? 0) > 0 || (closingCount ?? 0) > 0) {
+      throw new Error(
+        'Cabang ini udah punya riwayat transaksi, jadi nggak bisa dihapus biar data omzet aman.',
+      );
+    }
+
+    const { error } = await db.from('branches').delete().eq('id', branchId);
+    if (error) {
+      if (error.code === '23503') {
+        throw new Error(
+          'Cabang ini udah punya riwayat transaksi, jadi nggak bisa dihapus biar data omzet aman.',
+        );
+      }
+      throw new Error(error.message);
+    }
+  }
+
   async createBarber(input: { branchId: string; name: string; pinCode: string }): Promise<Barber> {
     const db = requireClient();
+    const { data: existing, error: checkErr } = await db
+      .from('barbers')
+      .select('id')
+      .eq('branch_id', input.branchId)
+      .eq('pin_code', input.pinCode)
+      .limit(1);
+    if (checkErr) throw new Error(checkErr.message);
+    if (existing && existing.length > 0) {
+      throw new Error('PIN ini udah dipake kapster lain di cabang yang sama. Pakai 4 angka lain ya.');
+    }
+
     const { data, error } = await db
       .from('barbers')
       .insert({
@@ -390,10 +474,56 @@ export class SupabaseCutboxRepository implements CutboxRepository {
     return mapBarber(data);
   }
 
+  async updateBarber(input: {
+    id: string;
+    branchId: string;
+    name: string;
+    pinCode: string;
+  }): Promise<Barber> {
+    const db = requireClient();
+    const { data: existing, error: checkErr } = await db
+      .from('barbers')
+      .select('id')
+      .eq('branch_id', input.branchId)
+      .eq('pin_code', input.pinCode)
+      .neq('id', input.id)
+      .limit(1);
+    if (checkErr) throw new Error(checkErr.message);
+    if (existing && existing.length > 0) {
+      throw new Error('PIN ini udah dipake kapster lain di cabang yang sama. Pakai 4 angka lain ya.');
+    }
+
+    const { data, error } = await db
+      .from('barbers')
+      .update({
+        branch_id: input.branchId,
+        name: input.name.trim(),
+        pin_code: input.pinCode,
+      })
+      .eq('id', input.id)
+      .select()
+      .single();
+    if (error || !data) throw new Error(error?.message ?? 'Gagal update data kapster.');
+    return mapBarber(data);
+  }
+
   async toggleBarberActive(barberId: string, isActive: boolean): Promise<void> {
     const db = requireClient();
     const { error } = await db.from('barbers').update({ is_active: isActive }).eq('id', barberId);
     if (error) throw new Error(error.message);
+  }
+
+  async deleteBarber(barberId: string): Promise<void> {
+    const db = requireClient();
+    const { error } = await db.from('barbers').delete().eq('id', barberId);
+    if (error) {
+      if (error.code === '23503') {
+        throw new Error(
+          'Kapster ini udah punya riwayat transaksi, jadi nggak bisa dihapus permanen biar data omzet aman. Pakai tombol Nonaktif aja ya.',
+        );
+      }
+      throw new Error(error.message);
+    }
   }
 
   async upsertService(input: {
@@ -434,6 +564,12 @@ export class SupabaseCutboxRepository implements CutboxRepository {
   async toggleServiceActive(serviceId: string, isActive: boolean): Promise<void> {
     const db = requireClient();
     const { error } = await db.from('services').update({ is_active: isActive }).eq('id', serviceId);
+    if (error) throw new Error(error.message);
+  }
+
+  async deleteService(serviceId: string): Promise<void> {
+    const db = requireClient();
+    const { error } = await db.from('services').delete().eq('id', serviceId);
     if (error) throw new Error(error.message);
   }
 

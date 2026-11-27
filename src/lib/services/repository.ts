@@ -47,11 +47,18 @@ export interface CutboxRepository {
   completeCheckout(input: CompleteCheckoutInput): Promise<{ ticket: QueueTicket; transaction: Transaction }>;
   cancelTicket(input: CancelTicketInput): Promise<QueueTicket>;
   submitBlindClosing(input: SubmitBlindClosingInput): Promise<ShiftClosing>;
+  createBranch(
+    branch: Pick<Branch, 'code' | 'name' | 'address' | 'phone' | 'printerMode' | 'printerWidth' | 'receiptFooter'>,
+  ): Promise<Branch>;
   updateBranch(branch: Pick<Branch, 'id' | 'name' | 'address' | 'phone' | 'printerMode' | 'printerWidth' | 'receiptFooter'>): Promise<void>;
+  deleteBranch(branchId: string): Promise<void>;
   createBarber(input: { branchId: string; name: string; pinCode: string }): Promise<Barber>;
+  updateBarber(input: { id: string; branchId: string; name: string; pinCode: string }): Promise<Barber>;
   toggleBarberActive(barberId: string, isActive: boolean): Promise<void>;
+  deleteBarber(barberId: string): Promise<void>;
   upsertService(input: { id?: string; name: string; defaultPrice: number; durationMinutes: number }): Promise<Service>;
   toggleServiceActive(serviceId: string, isActive: boolean): Promise<void>;
+  deleteService(serviceId: string): Promise<void>;
   setBranchPriceOverride(branchId: string, serviceId: string, price: number | null): Promise<void>;
   resetDemoData?(): Promise<void>;
   subscribe(onChange: () => void): () => void;

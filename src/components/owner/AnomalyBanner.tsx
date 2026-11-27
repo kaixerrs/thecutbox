@@ -10,7 +10,7 @@ export function AnomalyBanner({ alerts }: { alerts: AnomalyAlert[] }) {
       >
         <CheckIcon className="h-4 w-4 shrink-0 text-[var(--status-success)]" />
         <span>
-          Status pengawasan bersih: belum ada pembatalan tinggi, antrian menggantung, atau selisih kas minus.
+          Aman semua, nggak ada pembatalan aneh, antrian nyangkut, atau kas minus.
         </span>
       </div>
     );
@@ -24,7 +24,7 @@ export function AnomalyBanner({ alerts }: { alerts: AnomalyAlert[] }) {
       <div className="flex items-center gap-2 text-[var(--status-danger)]">
         <AlertIcon className="h-4 w-4 shrink-0" />
         <h2 className="text-[0.9375rem] font-semibold">
-          Perlu Dicek Owner ({alerts.length} catatan)
+          Ada yang perlu dicek ({alerts.length} catatan)
         </h2>
       </div>
       <ul className="mt-2.5 divide-y divide-[var(--border-subtle)]">
