@@ -19,12 +19,25 @@ import { LockIcon } from '@/components/ui/Icons';
 
 type BarberTab = 'queue' | 'recap' | 'closing';
 
+const ACTIVE_BRANCH_KEY = 'cutbox_active_branch_id';
+const LOCKED_BRANCH_KEY = 'cutbox_locked_branch_id';
+
 export function BarberWorkspace() {
   const searchParams = useSearchParams();
   const branchParam = searchParams.get('branch');
 
   const { snapshot, loading, error, refresh, repo } = useCutboxStore();
-  const [selectedBranchId, setSelectedBranchId] = useState(branchParam ?? '');
+  const [selectedBranchId, setSelectedBranchId] = useState<string>(() => {
+    if (branchParam) return branchParam;
+    if (typeof window !== 'undefined') {
+      return (
+        window.localStorage.getItem(LOCKED_BRANCH_KEY) ??
+        window.localStorage.getItem(ACTIVE_BRANCH_KEY) ??
+        ''
+      );
+    }
+    return '';
+  });
   const [unlockedBarber, setUnlockedBarber] = useState<Barber | null>(null);
   const [activeTab, setActiveTab] = useState<BarberTab>('queue');
   const [checkoutTicket, setCheckoutTicket] = useState<QueueTicket | null>(null);
@@ -67,7 +80,12 @@ export function BarberWorkspace() {
             THE CUTBOX
           </span>
           <Link
-            href={`/kiosk?branch=${encodeURIComponent(activeBranch.id)}`}
+            href="/"
+            onClick={() => {
+              if (typeof window !== 'undefined') {
+                window.localStorage.setItem(ACTIVE_BRANCH_KEY, activeBranch.id);
+              }
+            }}
             className="inline-flex h-11 items-center rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-[0.8125rem] font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)]"
           >
             Kembali ke Kiosk
@@ -78,6 +96,9 @@ export function BarberWorkspace() {
           barbers={snapshot.barbers}
           selectedBranchId={activeBranch.id}
           onSelectBranch={(id) => {
+            if (typeof window !== 'undefined') {
+              window.localStorage.setItem(ACTIVE_BRANCH_KEY, id);
+            }
             setSelectedBranchId(id);
             setUnlockedBarber(null);
           }}
@@ -156,7 +177,12 @@ export function BarberWorkspace() {
 
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
-              href={`/kiosk?branch=${encodeURIComponent(activeBranch.id)}`}
+              href="/"
+              onClick={() => {
+                if (typeof window !== 'undefined') {
+                  window.localStorage.setItem(ACTIVE_BRANCH_KEY, activeBranch.id);
+                }
+              }}
               className="inline-flex h-11 items-center rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 text-[0.8125rem] font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)]"
             >
               Ke Kiosk

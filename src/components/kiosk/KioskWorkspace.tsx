@@ -13,6 +13,7 @@ import { Modal } from '@/components/ui/Modal';
 import { ErrorView, LoadingView } from '@/components/ui/StateViews';
 import { LockIcon, PrinterIcon } from '@/components/ui/Icons';
 
+const ACTIVE_BRANCH_KEY = 'cutbox_active_branch_id';
 const LOCKED_BRANCH_KEY = 'cutbox_locked_branch_id';
 
 export function KioskWorkspace() {
@@ -24,6 +25,8 @@ export function KioskWorkspace() {
     if (typeof window !== 'undefined') {
       const locked = window.localStorage.getItem(LOCKED_BRANCH_KEY);
       if (locked) return locked;
+      if (branchParam) return branchParam;
+      return window.localStorage.getItem(ACTIVE_BRANCH_KEY) ?? '';
     }
     return branchParam ?? '';
   });
@@ -215,7 +218,11 @@ export function KioskWorkspace() {
                   id="kiosk-branch-select"
                   value={activeBranch.id}
                   onChange={(e) => {
-                    setSelectedBranchId(e.target.value);
+                    const nextId = e.target.value;
+                    if (typeof window !== 'undefined') {
+                      window.localStorage.setItem(ACTIVE_BRANCH_KEY, nextId);
+                    }
+                    setSelectedBranchId(nextId);
                     setRequestedBarberId(null);
                   }}
                   className="h-11 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[0.8125rem] sm:text-[0.9375rem] font-semibold text-[var(--text-primary)]"
@@ -241,7 +248,12 @@ export function KioskWorkspace() {
             </span>
 
             <Link
-              href={`/barber?branch=${encodeURIComponent(activeBranch.id)}`}
+              href="/barber"
+              onClick={() => {
+                if (typeof window !== 'undefined') {
+                  window.localStorage.setItem(ACTIVE_BRANCH_KEY, activeBranch.id);
+                }
+              }}
               className="inline-flex h-11 items-center gap-1.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-[0.8125rem] font-semibold text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] transition-colors"
             >
               <LockIcon className="h-4 w-4" />

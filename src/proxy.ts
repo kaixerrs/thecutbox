@@ -22,6 +22,9 @@ export async function proxy(request: NextRequest) {
     if (pathname === '/') {
       return NextResponse.rewrite(new URL(`/kiosk${search}`, request.url));
     }
+    if (pathname === '/kiosk') {
+      return NextResponse.redirect(new URL(`/${search}`, request.url));
+    }
     if (pathname.startsWith('/owner') || pathname.startsWith('/setup')) {
       return NextResponse.redirect(new URL('/', request.url));
     }
